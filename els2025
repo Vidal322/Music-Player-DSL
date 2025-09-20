@@ -1,0 +1,3 @@
+#!/bin/bash
+
+./build/install/els2025/bin/els2025 "$@"
