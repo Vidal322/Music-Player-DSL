@@ -1,0 +1,29 @@
+{
+  "sequence":
+  {
+    "tickPerQuarterNote": 16,
+    "tracks":
+      [
+        {
+          "bpm": 120,
+          "measures":
+            [
+              {
+                "repetitionStart": true,
+                "repetitionEnd": true,
+                "numberOfRepetitions": 2,
+                "notes":
+                  [
+                    {
+                      "instrument": 1,
+                      "volume": 100,
+                      "frequencies": [60,62],
+                      "length": 1
+                    }
+                  ]
+              }
+            ]
+        }
+      ]
+  }
+}
