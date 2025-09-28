@@ -6,5 +6,13 @@ public class FlattenedNote {
     public int velocity;
     public long onTick;
     public long offTick;
+
+    public FlattenedNote(int channel, int pitch, int velocity, long onTick, long offTick) {
+        this.channel = channel;
+        this.pitch = pitch;
+        this.velocity = velocity;
+        this.onTick = onTick;
+        this.offTick = offTick;
+    }
 }
 
