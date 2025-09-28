@@ -23,6 +23,7 @@ repositories {
 
 dependencies {
     testImplementation 'junit:junit:4.13.1'
+    implementation 'org.json:json:20231013'
 
     //! Add your dependencies here
 }

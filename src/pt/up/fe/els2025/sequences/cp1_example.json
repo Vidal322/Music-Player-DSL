@@ -1,0 +1,22 @@
+{
+  "sequence": {
+    "ticksPerQuarterNote": 16,
+    "bpm": 120,
+    "timeSignature": "4/4",
+    "tracks": [
+      {
+        "channel": 1,
+        "measures": [
+          {
+            "repeat": {"end": true,"start": false, "times": 2},
+            "events": [
+              { "type": "note", "pitches": [60,64,67], "velocity": 100, "start": 0,   "length": 1 },
+              { "type": "rest",                       "start": 1,   "length": 0.5 },
+              { "type": "note", "pitch": 72,          "velocity": 90,  "start": 1.5, "length": 2, "tieToNext": false }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

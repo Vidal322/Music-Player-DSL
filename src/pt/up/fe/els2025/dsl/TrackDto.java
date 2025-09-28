@@ -1,0 +1,9 @@
+package pt.up.fe.els2025.dsl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class TrackDto {
+    public int channel;
+    public List<MeasureDto> measures = new ArrayList<>();
+}

@@ -56,7 +56,7 @@ public class PlayMidi {
             // Creating a track on our sequence upon which
             // MIDI events would be placed
             Track track = sequence.createTrack();
-
+            /*
             // Adding some events to the track
             for (int i = 0; i < notes.length; i++) {
 
@@ -68,10 +68,32 @@ public class PlayMidi {
                 // Add Note Off event
                 track.add(new MidiEvent(noteOff(1, notes[i], 100), currentTick));
             }
+*/
+            // Add silence at the end of the track,
+            track.add(new MidiEvent(noteOn(1, 60, 0), currentTick));
+            track.add(new MidiEvent(noteOff(1, 60, 0), currentTick + ticksPerQuarterNote * 4));
+            Track track1 = sequence.createTrack();
+
+            // Adding some events to the track
+            for (int i = 0; i < notes.length; i++) {
+
+                // Add Note On event
+                track.add(new MidiEvent(noteOn(1, notes[i], 100), currentTick));
+                track1.add(new MidiEvent(noteOn(1, notes[i] + 4, 100), currentTick));
+                track1.add(new MidiEvent(noteOn(1, notes[i] + 8, 100), currentTick));
+
+                currentTick += (int) (ticksPerQuarterNote * duration[i]);
+
+                // Add Note Off event
+                track.add(new MidiEvent(noteOff(1, notes[i], 100), currentTick));
+                track1.add(new MidiEvent(noteOff(1, notes[i] + 4, 100), currentTick));
+                track1.add(new MidiEvent(noteOff(1, notes[i] + 8, 100), currentTick));
+            }
 
             // Add silence at the end of the track,
             track.add(new MidiEvent(noteOn(1, 60, 0), currentTick));
             track.add(new MidiEvent(noteOff(1, 60, 0), currentTick + ticksPerQuarterNote * 4));
+
 
 
             // Setting our sequence so that the sequencer can run it on synthesizer
