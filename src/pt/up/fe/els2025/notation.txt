@@ -1,0 +1,43 @@
+Notation
+
+Note octave duration velocity volume
+C    +1     :1/4     @100     >p
+
+Note delimiter - space
+
+Notes at the same time &
+
+Notes values
+
+        default
+C       60
+C#|Db   61
+D       62
+D#|Eb   63
+E       64
+F       65
+F#|Gb   66
+G       67
+G#|Ab   68
+A       69
+A#|Bb   70
+B       71
+
+octaves
+something like -4, -3, ... +4
+
+velocity
+0...100
+
+duration
+..., 1/16, 1/8, 1/4, 1/2, quarter note 1, 2, 4 (full note)
+
+volume
+ppp 30
+pp  40
+p   50
+mp  60
+mf  70
+f   80
+ff  90
+fff 100
