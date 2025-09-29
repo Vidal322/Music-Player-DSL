@@ -1,0 +1,48 @@
+{
+  "sequence": {
+    "ticksPerQuarterNote": 16,
+    "bpm": 60,
+    "timeSignature": "4/4",
+    "tracks": [
+      {
+        "program": 25,
+        "channel": 1,
+        "measures": [
+          {
+            "events": [
+              { "type": "note", "pitch": 45, "velocity": 72, "start": 0.00, "length": 0.25 },
+              { "type": "note", "pitch": 47, "velocity": 72, "start": 0.25, "length": 0.25 },
+              { "type": "note", "pitch": 50, "velocity": 64, "start": 0.50, "length": 0.50 },
+              { "type": "note", "pitch": 55, "velocity": 64, "start": 1.00, "length": 0.50 },
+              { "type": "note", "pitch": 62, "velocity": 70, "start": 1.50, "length": 0.50 },
+              { "type": "note", "pitch": 67, "velocity": 70, "start": 2.00, "length": 0.50 },
+              { "type": "rest",                           "start": 2.50, "length": 0.50 },
+              { "type": "note", "pitch": 52, "velocity": 64, "start": 3.00, "length": 0.50 }
+            ]
+          },
+          {
+            "events": [
+              { "type": "note", "pitch": 62, "velocity": 70, "start": 0.50, "length": 0.50 },
+              { "type": "note", "pitch": 67, "velocity": 70, "start": 1.00, "length": 0.50 },
+              { "type": "note", "pitch": 55, "velocity": 64, "start": 1.50, "length": 0.50 },
+              { "type": "rest",                           "start": 2.00, "length": 0.50 },
+              { "type": "note", "pitch": 52, "velocity": 64, "start": 2.50, "length": 0.50 },
+              { "type": "note", "pitch": 47, "velocity": 64, "start": 3.00, "length": 0.50 }
+            ]
+          },
+          {
+            "events": [
+              { "type": "rest",                           "start": 0.00, "length": 0.50 },
+              { "type": "note", "pitch": 62, "velocity": 70, "start": 0.50, "length": 0.50 },
+              { "type": "note", "pitch": 67, "velocity": 70, "start": 1.00, "length": 0.50 },
+              { "type": "note", "pitch": 55, "velocity": 64, "start": 1.50, "length": 0.50 },
+              { "type": "rest",                           "start": 2.00, "length": 0.50 },
+              { "type": "note", "pitch": 43, "velocity": 64, "start": 2.50, "length": 0.50 },
+              { "type": "note", "pitch": 62, "velocity": 70, "start": 3.00, "length": 0.50 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

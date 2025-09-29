@@ -5,5 +5,6 @@ import java.util.List;
 
 public class TrackDto {
     public int channel;
+    public int program;
     public List<MeasureDto> measures = new ArrayList<>();
 }

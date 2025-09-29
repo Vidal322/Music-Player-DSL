@@ -6,16 +6,14 @@
     "tracks": [
       {
         "channel": 1,
+        "program": 24,
         "measures": [
           {
             "repeat": {"end": true,"start": false},
             "events": [
-              { "type": "note", "pitch": 60, "velocity": 100, "start": 0,   "length": 8 },
-              { "type": "note", "pitch": 68, "velocity": 100, "start": 0,   "length": 8 },
-              { "type": "note", "pitch": 76, "velocity": 100, "start": 0,   "length": 8 }
-
-
-
+              { "type": "note", "pitch": 60, "velocity": 100, "start": 0,   "length": 2 },
+              {"type":  "note", "pitch": 60, "velocity":  100, "start": 2, "length":  10},
+              { "type": "note", "pitch": 70, "velocity": 100, "start": 4,   "length": 4 }
             ]
           }
         ]

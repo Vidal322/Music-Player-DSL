@@ -28,6 +28,7 @@ import java.util.*;
             for (TrackDto t : seqDto.tracks) {
                 FlattenedTrack ft = new FlattenedTrack();
                 ft.channel = t.channel;
+                ft.program = t.program;
                 ft.notes = new ArrayList<>();
 
                 if (t.measures != null && !t.measures.isEmpty()) {
@@ -49,14 +50,13 @@ import java.util.*;
             List<MeasureDto> expanded = expandMeasures(measures);
 
             Map<Integer, OpenNote> open = new HashMap<>();
-            double beatOffset = 0.0;
+            double beatOffset = 8.0;
 
             for (MeasureDto m : expanded) {
                 if (m.events == null) { beatOffset += beatsPerMeasure; continue; }
 
                 for (EventDto ev : m.events) {
                     if (ev instanceof RestEventDto r) {
-                        //beatOffset += r.length * ticksPerBeat;
                         continue;
                     }
 
@@ -67,7 +67,6 @@ import java.util.*;
                         long off = toTick(beatOffset + n.start + n.length, ticksPerBeat);
 
                         if (Boolean.TRUE.equals(n.tieToNext)) {
-                            // Start/extend tie chain for each pitch
                             for (int p : pitches) {
                                 open.computeIfAbsent(p, k -> new OpenNote(out.channel, p, velocity, on))
                                         .extendTo(off);
@@ -88,7 +87,7 @@ import java.util.*;
                 beatOffset += beatsPerMeasure;
             }
 
-            // Close any dangling ties at end of track
+            // Close any ties at end of track
             for (OpenNote chain : open.values()) {
                 out.notes.add(chain.build());
             }

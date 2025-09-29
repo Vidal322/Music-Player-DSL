@@ -35,6 +35,7 @@ public final class Parser {
             JSONObject t = tracks.getJSONObject(i);
             TrackDto track = new TrackDto();
             track.channel = t.getInt("channel");
+            track.program = t.getInt("program");
 
             if (t.has("measures")) {
                 track.measures = parseMeasures(t.getJSONArray("measures"));

@@ -17,9 +17,13 @@ public class Player {
         String path1 = "/home/pedrovidal/00_universidade/mestrado/25_26_Ano2/ELS/els2025-8/src/pt/up/fe/els2025/sequences/cp1_example.json";
         Path sequence1Path = Path.of(path1);
 
+        Path wish = Path.of("/home/pedrovidal/00_universidade/mestrado/25_26_Ano2/ELS/els2025-8/src/pt/up/fe/els2025/sequences/wish_you_were_here.json");
+
         SequenceDto seq1 = Parser.parse(sequence1Path);
 
-        FlattenedSequence flatSeq = Expander.expand(seq1);
+        SequenceDto seqWish = Parser.parse(wish);
+
+        FlattenedSequence flatSeq = Expander.expand(seqWish);
 
         Sequence midiSeq;
         try {
