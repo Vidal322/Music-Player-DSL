@@ -17,8 +17,11 @@ public final class Parser {
     private Parser() {}
 
     private static final Pattern NOTE_PATTERN = Pattern.compile(
-        "([A-G](?:#|b)?[+-]?\\d*|R)(?::(\\d+(?:/\\d+)?))?(?:@(\\d{1,3}))?"
+        "([A-G](?:#|b)?[+-]?\\d*|R)" +   // pitch or rest
+        "(?::(\\d+(?:/\\d+)?)(\\.)?)?" + // optional duration + optional dot
+        "(?:@(\\d{1,3}))?"                // optional velocity
     );
+    
 
     public static SequenceDto parse(Path path) {
         try {
@@ -104,9 +107,10 @@ public final class Parser {
 
             String symbol = m.group(1);
             String durStr = m.group(2);
-            String velStr = m.group(3);
+            boolean dot = m.group(3) != null;
+            String velStr = m.group(4);
 
-            duration = parseDuration(durStr);
+            duration = parseDuration(durStr, dot);
             velocity = (velStr != null) ? Integer.parseInt(velStr) : 80;
 
             if (symbol.equalsIgnoreCase("R")) {
@@ -127,14 +131,20 @@ public final class Parser {
         return events;
     }
 
-    private static double parseDuration(String durStr) {
+    private static double parseDuration(String durStr, boolean dot) {
         if (durStr == null) return 1.0;
+        double dur;
         if (durStr.contains("/")) {
             String[] parts = durStr.split("/");
-            return Double.parseDouble(parts[0]) / Double.parseDouble(parts[1]);
+            dur = Double.parseDouble(parts[0]) / Double.parseDouble(parts[1]);
+        } else {
+            dur = Double.parseDouble(durStr);
         }
-        return Double.parseDouble(durStr);
+    
+        if (dot) dur *= 1.5; // add half of the duration
+        return dur;
     }
+    
 
     private static int noteToMidi(String note) {
         int baseOctave = 4; // middle C = 60

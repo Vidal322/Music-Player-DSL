@@ -18,7 +18,7 @@ public class Player {
 
     public static void main (String[] args) {
 
-        Path wish = Path.of("./src/pt/up/fe/els2025/sequences/new-format-example.json");
+        Path wish = Path.of("./src/pt/up/fe/els2025/sequences/objective.json");
 
         SequenceDto seqWish = Parser.parse(wish);
 
