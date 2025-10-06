@@ -9,4 +9,9 @@ public class NoteEventDto implements EventDto{
     public double start;
     public double length;
     public Boolean tieToNext;
+
+    @Override
+    public double getLength() {
+        return length;
+    }
 }

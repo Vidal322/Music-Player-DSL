@@ -3,4 +3,9 @@ package pt.up.fe.els2025.dsl;
 public class RestEventDto implements EventDto{
     public double start;
     public double length;
+
+    @Override
+    public double getLength() {
+        return length;
+    }
 }

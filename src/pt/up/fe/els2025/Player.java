@@ -1,25 +1,24 @@
 package pt.up.fe.els2025;
 
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+
+import javax.sound.midi.InvalidMidiDataException;
+import javax.sound.midi.MidiSystem;
+import javax.sound.midi.Sequence;
+import javax.sound.midi.Sequencer;
+
 import pt.up.fe.els2025.dsl.Parser;
 import pt.up.fe.els2025.dsl.SequenceDto;
 import pt.up.fe.els2025.engine.Expander;
 import pt.up.fe.els2025.engine.FlattenedSequence;
 import pt.up.fe.els2025.midi.MidiHandler;
 
-import javax.sound.midi.*;
-import java.nio.file.Path;
-import java.util.concurrent.CountDownLatch;
-
 public class Player {
 
     public static void main (String[] args) {
 
-        String path1 = "/home/pedrovidal/00_universidade/mestrado/25_26_Ano2/ELS/els2025-8/src/pt/up/fe/els2025/sequences/cp1_example.json";
-        Path sequence1Path = Path.of(path1);
-
-        Path wish = Path.of("/home/pedrovidal/00_universidade/mestrado/25_26_Ano2/ELS/els2025-8/src/pt/up/fe/els2025/sequences/wish_you_were_here.json");
-
-        SequenceDto seq1 = Parser.parse(sequence1Path);
+        Path wish = Path.of("./src/pt/up/fe/els2025/sequences/new-format-example.json");
 
         SequenceDto seqWish = Parser.parse(wish);
 
@@ -51,7 +50,7 @@ public class Player {
             sequencer.setSequence(midiSeq);
 
             // Specifies the beat rate in beats per minute.
-            sequencer.setTempoInBPM(seq1.bpm);
+            sequencer.setTempoInBPM(seqWish.bpm);
 
             // Sequencer starts to play notes
             sequencer.start();

@@ -1,16 +1,24 @@
 package pt.up.fe.els2025.dsl;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public final class Parser {
 
     private Parser() {}
+
+    private static final Pattern NOTE_PATTERN = Pattern.compile(
+        "([A-G](?:#|b)?[+-]?\\d*|R)(?::(\\d+(?:/\\d+)?))?(?:@(\\d{1,3}))?"
+    );
 
     public static SequenceDto parse(Path path) {
         try {
@@ -37,10 +45,10 @@ public final class Parser {
             track.channel = t.getInt("channel");
             track.program = t.getInt("program");
 
-            if (t.has("measures")) {
-                track.measures = parseMeasures(t.getJSONArray("measures"));
-            }
-
+            if (t.has("notes")) {
+                track.measures = parseNotes(t.getJSONArray("notes"));
+            }            
+            track.channel = t.optInt("channel", 0);            
             seqDto.tracks.add(track);
         }
         return seqDto;
@@ -58,63 +66,95 @@ public final class Parser {
         }
     }
 
-    private static List<EventDto> parseEvents(JSONArray arr) {
-        List<EventDto> events = new ArrayList<>();
+    private static List<MeasureDto> parseNotes(JSONArray arr) {
+        List<MeasureDto> measures = new ArrayList<>();
+    
+        // Create one measure containing all notes for now
+        MeasureDto measure = new MeasureDto();
+        measure.events = new ArrayList<>();
+    
+        double start = 0.0;
         for (int i = 0; i < arr.length(); i++) {
-            JSONObject e = arr.getJSONObject(i);
-            String type = e.getString("type");
-            switch (type) {
-                case "note" -> {
-                    NoteEventDto note = new NoteEventDto();
-                    if (e.has("pitch")) note.pitch = e.getInt("pitch");
-                    if (e.has("pitches")) {
-                        JSONArray ps = e.getJSONArray("pitches");
-                        note.pitches = new ArrayList<>();
-                        for (int j = 0; j < ps.length(); j++) {
-                            note.pitches.add(ps.getInt(j));
-                        }
-                    }
-                    note.velocity = e.optInt("velocity", 100);
-                    note.start = e.getDouble("start");
-                    note.length = e.getDouble("length");
-                    note.tieToNext = e.optBoolean("tieToNext", false);
-                    events.add(note);
-                }
-                case "rest" -> {
-                    RestEventDto rest = new RestEventDto();
-                    rest.start = e.getDouble("start");
-                    rest.length = e.getDouble("length");
-                    events.add(rest);
-                }
-                default -> throw new IllegalArgumentException("Unknown event type: " + type);
+            String noteSpec = arr.getString(i);
+            List<EventDto> events = parseNotation(noteSpec, start);
+    
+            // Add all events (notes/rests)
+            measure.events.addAll(events);
+    
+            // Advance time by the longest duration among notes in this "chord"
+            double maxLen = events.stream().mapToDouble(EventDto::getLength).max().orElse(0.25);
+            start += maxLen;
+        }
+    
+        measures.add(measure);
+        return measures;
+    }
+
+    private static List<EventDto> parseNotation(String input, double start) {
+        List<EventDto> events = new ArrayList<>();
+
+        // Split chords like "C4&E4&G4:1/2@90"
+        String[] parts = input.split("\\s*&\\s*");
+        double duration = 1.0;
+        int velocity = 80;
+
+        for (String part : parts) {
+            Matcher m = NOTE_PATTERN.matcher(part.trim());
+            if (!m.matches()) continue;
+
+            String symbol = m.group(1);
+            String durStr = m.group(2);
+            String velStr = m.group(3);
+
+            duration = parseDuration(durStr);
+            velocity = (velStr != null) ? Integer.parseInt(velStr) : 80;
+
+            if (symbol.equalsIgnoreCase("R")) {
+                RestEventDto rest = new RestEventDto();
+                rest.start = start;
+                rest.length = duration;
+                events.add(rest);
+            } else {
+                NoteEventDto note = new NoteEventDto();
+                note.pitch = noteToMidi(symbol);
+                note.velocity = velocity;
+                note.start = start;
+                note.length = duration;
+                events.add(note);
             }
         }
+
         return events;
     }
 
-    private static List<MeasureDto> parseMeasures(JSONArray arr) {
-        List<MeasureDto> measures = new ArrayList<>();
-        for (int i = 0; i < arr.length(); i++) {
-            JSONObject m = arr.getJSONObject(i);
-            MeasureDto ms = new MeasureDto();
-
-            if (m.has("repeat")) {
-                JSONObject r = m.getJSONObject("repeat");
-                RepeatDto rep = new RepeatDto();
-                rep.start = r.optBoolean("start", false);
-                rep.end = r.optBoolean("end", false);
-                rep.times = r.has("times") ? r.getInt("times") : 1;
-                ms.repeat = rep;
-            }
-
-            if (m.has("events")) {
-                ms.events = parseEvents(m.getJSONArray("events"));
-            } else {
-                ms.events = new ArrayList<>();
-            }
-
-            measures.add(ms);
+    private static double parseDuration(String durStr) {
+        if (durStr == null) return 1.0;
+        if (durStr.contains("/")) {
+            String[] parts = durStr.split("/");
+            return Double.parseDouble(parts[0]) / Double.parseDouble(parts[1]);
         }
-        return measures;
+        return Double.parseDouble(durStr);
     }
+
+    private static int noteToMidi(String note) {
+        int baseOctave = 4; // middle C = 60
+        var noteOffsets = Map.ofEntries(
+            Map.entry("C", 0), Map.entry("C#", 1), Map.entry("Db", 1),
+            Map.entry("D", 2), Map.entry("D#", 3), Map.entry("Eb", 3),
+            Map.entry("E", 4), Map.entry("F", 5), Map.entry("F#", 6),
+            Map.entry("Gb", 6), Map.entry("G", 7), Map.entry("G#", 8),
+            Map.entry("Ab", 8), Map.entry("A", 9), Map.entry("A#", 10),
+            Map.entry("Bb", 10), Map.entry("B", 11)
+        );
+
+        Matcher m = Pattern.compile("([A-G](?:#|b)?)([+-]?\\d*)").matcher(note);
+        if (!m.matches()) throw new IllegalArgumentException("Invalid note: " + note);
+
+        String pitchName = m.group(1);
+        int octaveOffset = m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2));
+        int base = noteOffsets.get(pitchName);
+        return 60 + (octaveOffset * 12) + (base - noteOffsets.get("C"));
+    }
+
+    
 }

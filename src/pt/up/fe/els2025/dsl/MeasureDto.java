@@ -5,5 +5,5 @@ import java.util.List;
 
 public class MeasureDto {
     public RepeatDto repeat;
-    public List<EventDto> events = new ArrayList<>();
+    public List<EventDto> events = new ArrayList<>();   
 }
