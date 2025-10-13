@@ -45,13 +45,12 @@ public final class Parser {
         for (int i = 0; i < tracks.length(); i++) {
             JSONObject t = tracks.getJSONObject(i);
             TrackDto track = new TrackDto();
-            track.channel = t.getInt("channel");
+            track.channel = t.optInt("channel", 0);
             track.program = t.getInt("program");
 
             if (t.has("notes")) {
                 track.measures = parseNotes(t.getJSONArray("notes"));
             }            
-            track.channel = t.optInt("channel", 0);            
             seqDto.tracks.add(track);
         }
         return seqDto;
