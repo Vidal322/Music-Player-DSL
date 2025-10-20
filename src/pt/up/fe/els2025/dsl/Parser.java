@@ -63,7 +63,7 @@ public final class Parser {
         track.program = t.getInt("program");
 
         if (t.has("notes")) {
-            track.measures = parseNotes(t.getJSONArray("notes"));
+            track.measures = parseMeasures(t.getJSONArray("notes")); // TODO -> naming is scuffed
         }
         return track;
     }
@@ -80,7 +80,7 @@ public final class Parser {
         }
     }
 
-    private static List<MeasureDto> parseNotes(JSONArray arr) {
+    private static List<MeasureDto> parseMeasures(JSONArray notesArray) { // TODO -> change when config file supports measures
         List<MeasureDto> measures = new ArrayList<>();
     
         // Create one measure containing all notes for now
@@ -88,9 +88,9 @@ public final class Parser {
         measure.events = new ArrayList<>();
     
         double start = 0.0;
-        for (int i = 0; i < arr.length(); i++) {
-            String noteSpec = arr.getString(i);
-            List<EventDto> events = parseNotation(noteSpec, start);
+        for (int i = 0; i < notesArray.length(); i++) {
+            String noteSpec = notesArray.getString(i);
+            List<EventDto> events = parseEvents(noteSpec, start);
     
             // Add all events (notes/rests)
             measure.events.addAll(events);
@@ -104,7 +104,7 @@ public final class Parser {
         return measures;
     }
 
-    private static List<EventDto> parseNotation(String input, double start) {
+    private static List<EventDto> parseEvents(String input, double start) {
         List<EventDto> events = new ArrayList<>();
 
         // Split chords like "C4&E4&G4:1/2@90"
@@ -131,7 +131,7 @@ public final class Parser {
                 events.add(rest);
             } else {
                 NoteEventDto note = new NoteEventDto();
-                note.pitch = noteToMidi(symbol);
+                note.pitch = noteToMidiPitch(symbol);
                 note.velocity = velocity;
                 note.start = start;
                 note.length = duration;
@@ -164,7 +164,7 @@ public final class Parser {
      * @param note
      * @return returns the pitch value of the note
      */
-    private static int noteToMidi(String note) {
+    private static int noteToMidiPitch(String note) {
         int baseOctave = 4; // middle C = 60
         var noteOffsets = Map.ofEntries(
             Map.entry("C", 0), Map.entry("C#", 1), Map.entry("Db", 1),
