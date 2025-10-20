@@ -59,8 +59,13 @@ public final class Parser {
 
     private static TrackDto parseTrack(JSONObject t) {
         TrackDto track = new TrackDto();
-        track.channel = t.optInt("channel", 0);
-        track.program = t.getInt("program");
+        // Get channel and program from the name of the instrument
+        track.instrument = t.optString("instrument", "Piano");
+        InstrumentMap.InstrumentInfo instrumentInfo = InstrumentMap.INSTRUMENTS.get(track.instrument);
+
+        if (instrumentInfo == null) throw new IllegalArgumentException("Unknown instrument: " + track.instrument);
+        track.channel = instrumentInfo.channel;
+        track.program = instrumentInfo.program;
 
         if (t.has("notes")) {
             track.measures = parseNotes(t.getJSONArray("notes"));
