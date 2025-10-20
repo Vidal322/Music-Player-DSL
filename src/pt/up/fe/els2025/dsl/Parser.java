@@ -43,18 +43,29 @@ public final class Parser {
         seqDto.timeSignatureDto = parseTimeSignature(seq.get("timeSignature"));
 
         JSONArray tracks = seq.getJSONArray("tracks");
-        for (int i = 0; i < tracks.length(); i++) {
-            JSONObject t = tracks.getJSONObject(i);
-            TrackDto track = new TrackDto();
-            track.channel = t.optInt("channel", 0);
-            track.program = t.getInt("program");
+        seqDto.tracks = parseTracks(tracks);
 
-            if (t.has("notes")) {
-                track.measures = parseNotes(t.getJSONArray("notes"));
-            }            
-            seqDto.tracks.add(track);
-        }
         return seqDto;
+    }
+
+    private static List<TrackDto> parseTracks(JSONArray tracks) {
+        List<TrackDto> trackDtos = new ArrayList<>();
+        for (int i = 0; i < tracks.length(); i++) {
+            JSONObject track = tracks.getJSONObject(i);
+            trackDtos.add(parseTrack(track));
+        }
+        return trackDtos;
+    }
+
+    private static TrackDto parseTrack(JSONObject t) {
+        TrackDto track = new TrackDto();
+        track.channel = t.optInt("channel", 0);
+        track.program = t.getInt("program");
+
+        if (t.has("notes")) {
+            track.measures = parseNotes(t.getJSONArray("notes"));
+        }
+        return track;
     }
 
     private static TimeSignatureDto parseTimeSignature(Object ts) {
