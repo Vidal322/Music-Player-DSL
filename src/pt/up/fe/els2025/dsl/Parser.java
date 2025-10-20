@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import pt.up.fe.els2025.dsl.dto.*;
 
 public final class Parser {
 
@@ -39,7 +40,7 @@ public final class Parser {
         SequenceDto seqDto = new SequenceDto();
         seqDto.ticksPerQuarterNote = seq.getInt("ticksPerQuarterNote");
         seqDto.bpm = seq.getInt("bpm");
-        seqDto.timeSignature = parseTimeSignature(seq.get("timeSignature"));
+        seqDto.timeSignatureDto = parseTimeSignature(seq.get("timeSignature"));
 
         JSONArray tracks = seq.getJSONArray("tracks");
         for (int i = 0; i < tracks.length(); i++) {
@@ -56,13 +57,13 @@ public final class Parser {
         return seqDto;
     }
 
-    private static TimeSignature parseTimeSignature(Object ts) {
+    private static TimeSignatureDto parseTimeSignature(Object ts) {
         if (ts instanceof String s) {
             String[] parts = s.split("/");
             if (parts.length != 2) throw new IllegalArgumentException("Invalid timeSignature: " + s);
-            return new TimeSignature(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+            return new TimeSignatureDto(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
         } else if (ts instanceof JSONObject obj) {
-            return new TimeSignature(obj.getInt("numerator"), obj.getInt("denominator"));
+            return new TimeSignatureDto(obj.getInt("numerator"), obj.getInt("denominator"));
         } else {
             throw new IllegalArgumentException("timeSignature must be \"N/D\" or {numerator,denominator}");
         }
@@ -143,8 +144,15 @@ public final class Parser {
         if (dot) dur *= 1.5; // add half of the duration
         return dur;
     }
-    
 
+    /**
+     *  Key with number -> Absolute octave
+     *  Key with +/- and number -> Relative to base Octave
+     *
+     *
+     * @param note
+     * @return returns the pitch value of the note
+     */
     private static int noteToMidi(String note) {
         int baseOctave = 4; // middle C = 60
         var noteOffsets = Map.ofEntries(
@@ -156,13 +164,26 @@ public final class Parser {
             Map.entry("Bb", 10), Map.entry("B", 11)
         );
 
-        Matcher m = Pattern.compile("([A-G](?:#|b)?)([+-]?\\d*)").matcher(note);
+        Matcher m = Pattern.compile("([A-G](?:#|b)?)([+-]?)(\\d*)").matcher(note); // pattern might be wrong (accepts +- without number afterwards)
         if (!m.matches()) throw new IllegalArgumentException("Invalid note: " + note);
 
         String pitchName = m.group(1);
-        int octaveOffset = m.group(2).isEmpty() ? 0 : Integer.parseInt(m.group(2));
-        int base = noteOffsets.get(pitchName);
-        return 60 + (octaveOffset * 12) + (base - noteOffsets.get("C"));
+        int noteOffset = noteOffsets.get(pitchName);    // pitch offset because of the key
+
+        boolean noSign = m.group(2).isEmpty(); // no + or no -
+        boolean noNumber = m.group(3).isEmpty();
+        int octave = baseOctave + 1; // add 1 because yes
+
+
+        if (noSign) {
+             if (!noNumber) // Absolute octave
+                octave = Integer.parseInt(m.group(3));
+        }
+        else { // relative octave
+            octave += Integer.parseInt(m.group(2) + m.group(3));
+        }
+
+        return octave * 12 + noteOffset;
     }
 
     

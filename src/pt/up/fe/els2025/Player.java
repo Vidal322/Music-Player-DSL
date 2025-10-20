@@ -9,7 +9,7 @@ import javax.sound.midi.Sequence;
 import javax.sound.midi.Sequencer;
 
 import pt.up.fe.els2025.dsl.Parser;
-import pt.up.fe.els2025.dsl.SequenceDto;
+import pt.up.fe.els2025.dsl.dto.SequenceDto;
 import pt.up.fe.els2025.engine.Expander;
 import pt.up.fe.els2025.engine.FlattenedSequence;
 import pt.up.fe.els2025.midi.MidiHandler;

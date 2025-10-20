@@ -1,6 +1,7 @@
 package pt.up.fe.els2025.engine;
 
-import pt.up.fe.els2025.dsl.*;
+import pt.up.fe.els2025.dsl.dto.*;
+
 import java.util.*;
 
     /**
@@ -13,8 +14,8 @@ import java.util.*;
         public static FlattenedSequence expand(SequenceDto seqDto) {
 
             int tpqn = seqDto.ticksPerQuarterNote;
-            int num = seqDto.timeSignature.numerator;
-            int den = seqDto.timeSignature.denominator;
+            int num = seqDto.timeSignatureDto.numerator;
+            int den = seqDto.timeSignatureDto.denominator;
 
             double ticksPerBeat = tpqn * (4.0 / den);
             double beatsPerMeasure = num * (4.0 / den);
@@ -22,7 +23,7 @@ import java.util.*;
             FlattenedSequence flat = new FlattenedSequence();
             flat.ticksPerQuarterNote = tpqn;
             flat.bpm = seqDto.bpm;
-            flat.timeSignature = seqDto.timeSignature;
+            flat.timeSignatureDto = seqDto.timeSignatureDto;
             flat.tracks = new ArrayList<>();
 
             for (TrackDto t : seqDto.tracks) {
