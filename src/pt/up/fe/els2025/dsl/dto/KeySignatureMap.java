@@ -2,6 +2,7 @@ package pt.up.fe.els2025.dsl.dto;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class KeySignatureMap {
     public static final Map<String, Set<String>> KEY_SHARPS = Map.of(
@@ -25,4 +26,13 @@ public class KeySignatureMap {
             "Gb", Set.of("B", "E", "A", "D", "G", "C"),
             "Cb", Set.of("B", "E", "A", "D", "G", "C", "F")
     );
+
+    public static String validKeyList() {
+        return String.join(", ",
+                Stream.concat(
+                        KeySignatureMap.KEY_SHARPS.keySet().stream(),
+                        KeySignatureMap.KEY_FLATS.keySet().stream()
+                ).distinct().sorted().toList()
+        );
+    }
 }

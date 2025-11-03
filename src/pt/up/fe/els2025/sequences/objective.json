@@ -4,7 +4,8 @@
     "timeSignature": "4/4",
     "tracks": [
       {
-        "defaultOctave": 1,
+        "defaultKeySignature": "C#",
+        "defaultOctave": 4,
         "defaultVelocity": 100,
         "defaultNoteDuration": 1,
         "instrument": "Piano",
