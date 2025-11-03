@@ -11,9 +11,9 @@ import java.util.*;
      */
     public class Expander {
 
+        private static int tpqn = 16;
         public static FlattenedSequence expand(SequenceDto seqDto) {
 
-            int tpqn = seqDto.ticksPerQuarterNote;
             int num = seqDto.timeSignatureDto.numerator;
             int den = seqDto.timeSignatureDto.denominator;
 

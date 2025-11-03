@@ -45,7 +45,6 @@ public final class Parser {
         JSONObject seq = root.getJSONObject("sequence");
 
         SequenceDto seqDto = new SequenceDto();
-        seqDto.ticksPerQuarterNote = seq.getInt("ticksPerQuarterNote");
         seqDto.bpm = seq.getInt("bpm");
         seqDto.timeSignatureDto = parseTimeSignature(seq.get("timeSignature"));
 

@@ -1,6 +1,5 @@
 {
   "sequence": {
-    "ticksPerQuarterNote": 16,
     "bpm": 100,
     "timeSignature": "4/4",
     "tracks": [

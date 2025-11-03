@@ -6,7 +6,6 @@ import java.util.List;
 
 
 public class SequenceDto {
-    public int ticksPerQuarterNote;
     public int bpm;
     public TimeSignatureDto timeSignatureDto;
     public List<TrackDto> tracks =  new ArrayList<>();
