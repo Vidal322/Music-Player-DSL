@@ -6,12 +6,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 import pt.up.fe.els2025.dsl.dto.*;
+
+import static pt.up.fe.els2025.dsl.dto.KeySignatureMap.*;
 
 public final class Parser {
 
@@ -180,23 +183,35 @@ public final class Parser {
             Map.entry("Bb", 10), Map.entry("B", 11)
         );
 
-        Matcher m = Pattern.compile("([A-G](?:#|b)?)([+-]?)(\\d*)").matcher(note); // pattern might be wrong (accepts +- without number afterwards)
+        String keySignature = "C#"; // TODO get from config
+        // get key signature
+        Set<String> keySharps = KEY_SHARPS.getOrDefault(keySignature, Set.of());
+        Set<String> keyFlats = KEY_FLATS.getOrDefault(keySignature, Set.of());
+
+        Matcher m = Pattern.compile("(=)?([A-G](?:#|b)?)([+-]?)(\\d*)").matcher(note); // pattern might be wrong (accepts +- without number afterwards)
         if (!m.matches()) throw new IllegalArgumentException("Invalid note: " + note);
 
-        String pitchName = m.group(1);
-        int noteOffset = noteOffsets.get(pitchName);    // pitch offset because of the key
+        boolean ignoreKey = m.group(1) != null; // '=' represents the ♮ symbol that cancels signature
 
-        boolean noSign = m.group(2).isEmpty(); // no + or no -
-        boolean noNumber = m.group(3).isEmpty();
+        String pitchName = m.group(2);
+        String baseLetter = pitchName.substring(0, 1);  // e.g. "F" from "F" or "F#"
+        int noteOffset = noteOffsets.get(pitchName);    // pitch offset because of the note name
+        if (!ignoreKey && !pitchName.contains("#") && !pitchName.contains("b")) { // apply key signature offset
+            if (keySharps.contains(baseLetter)) noteOffset += 1;
+            else if (keyFlats.contains(baseLetter)) noteOffset -= 1;
+        }
+
+        boolean noSign = m.group(3).isEmpty(); // no + or no -
+        boolean noNumber = m.group(4).isEmpty();
         int octave = baseOctave + 1; // add 1 because yes
 
 
         if (noSign) {
              if (!noNumber) // Absolute octave
-                octave = Integer.parseInt(m.group(3));
+                octave = Integer.parseInt(m.group(4));
         }
         else { // relative octave
-            octave += Integer.parseInt(m.group(2) + m.group(3));
+            octave += Integer.parseInt(m.group(3) + m.group(4));
         }
 
         return octave * 12 + noteOffset;
