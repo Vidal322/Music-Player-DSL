@@ -24,6 +24,8 @@ public final class Parser {
     private static int defaultVelocity = 80;
     private static int defaultOctave = 4;
     private static String defaultKeySignature = "C";
+    private static Set<String> keySharps = null;
+    private static Set<String> keyFlats = null;
 
     private static final Pattern NOTE_PATTERN = Pattern.compile(
         "([A-G](?:#|b)?[+-]?\\d*|R)" +   // pitch or rest
@@ -79,6 +81,25 @@ public final class Parser {
         defaultNoteDuration = t.optDouble("defaultNoteDuration", 1.0);
         defaultVelocity = t.optInt("defaultVelocity", 80);
         defaultKeySignature = t.optString("defaultKeySignature", defaultKeySignature);
+
+        // get key signature
+        keySharps = KeySignatureMap.KEY_SHARPS.get(defaultKeySignature);
+        keyFlats = KeySignatureMap.KEY_FLATS.get(defaultKeySignature);
+
+        // Validate defaults
+        if (defaultVelocity < 1 || defaultVelocity > 127)
+            throw new IllegalArgumentException("Invalid defaultVelocity: " + defaultVelocity + " (must be 1-127)");
+
+        if (defaultOctave < 0 || defaultOctave > 9)
+            throw new IllegalArgumentException("Invalid defaultOctave: " + defaultOctave + " (must be 0-9)");
+
+        if (defaultNoteDuration <= 0)
+            throw new IllegalArgumentException("Invalid defaultNoteDuration: " + defaultNoteDuration + " (must be > 0)");
+
+        if (keySharps == null && keyFlats == null)
+            throw new IllegalArgumentException("Unknown key signature: " + defaultKeySignature +
+                    ". Valid keys are: " + validKeyList());
+
 
         if (t.has("notes")) {
             track.measures = parseMeasures(t.getJSONArray("notes")); // TODO -> naming is scuffed
@@ -193,15 +214,6 @@ public final class Parser {
             Map.entry("Ab", 8), Map.entry("A", 9), Map.entry("A#", 10),
             Map.entry("Bb", 10), Map.entry("B", 11)
         );
-
-        // get key signature
-        Set<String> keySharps = KeySignatureMap.KEY_SHARPS.get(defaultKeySignature);
-        Set<String> keyFlats = KeySignatureMap.KEY_FLATS.get(defaultKeySignature);
-
-        if (keySharps == null && keyFlats == null) {
-            throw new IllegalArgumentException("Unknown key signature: " + defaultKeySignature +
-                    ". Valid keys are: " + validKeyList());
-        }
 
         Matcher m = Pattern.compile("(=)?([A-G](?:#|b)?)([+-]?)(\\d*)").matcher(note); // pattern might be wrong (accepts +- without number afterwards)
         if (!m.matches()) throw new IllegalArgumentException("Invalid note: " + note);
