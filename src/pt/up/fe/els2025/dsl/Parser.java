@@ -17,6 +17,10 @@ public final class Parser {
 
     private Parser() {}
 
+    private static double defaultNoteDuration = 1.0;
+    private static int defaultVelocity = 80;
+    private static int defaultOctave = 4;
+
     private static final Pattern NOTE_PATTERN = Pattern.compile(
         "([A-G](?:#|b)?[+-]?\\d*|R)" +   // pitch or rest
         "(?::(\\d+(?:/\\d+)?)(\\.)?)?" + // optional duration + optional dot
@@ -67,9 +71,17 @@ public final class Parser {
         track.channel = instrumentInfo.channel;
         track.program = instrumentInfo.program;
 
+        // Default Global Values
+        defaultOctave = t.optInt("defaultOctave", 4);
+        defaultNoteDuration = t.optDouble("defaultNoteDuration", 1.0);
+        defaultVelocity = t.optInt("defaultVelocity", 80);
+
         if (t.has("notes")) {
             track.measures = parseMeasures(t.getJSONArray("notes")); // TODO -> naming is scuffed
         }
+
+
+
         return track;
     }
 
@@ -114,8 +126,6 @@ public final class Parser {
 
         // Split chords like "C4&E4&G4:1/2@90"
         String[] parts = input.split("\\s*&\\s*");
-        double duration = 1.0;
-        int velocity = 80;
 
         for (String part : parts) {
             Matcher m = NOTE_PATTERN.matcher(part.trim());
@@ -126,8 +136,8 @@ public final class Parser {
             boolean dot = m.group(3) != null;
             String velStr = m.group(4);
 
-            duration = parseDuration(durStr, dot);
-            velocity = (velStr != null) ? Integer.parseInt(velStr) : 80;
+            double duration = parseDuration(durStr, dot);
+            int velocity = (velStr != null) ? Integer.parseInt(velStr) : defaultVelocity;
 
             if (symbol.equalsIgnoreCase("R")) {
                 RestEventDto rest = new RestEventDto();
@@ -148,7 +158,7 @@ public final class Parser {
     }
 
     private static double parseDuration(String durStr, boolean dot) {
-        if (durStr == null) return 1.0;
+        if (durStr == null) return defaultNoteDuration;
         double dur;
         if (durStr.contains("/")) {
             String[] parts = durStr.split("/");
@@ -170,7 +180,7 @@ public final class Parser {
      * @return returns the pitch value of the note
      */
     private static int noteToMidiPitch(String note) {
-        int baseOctave = 4; // middle C = 60
+        int baseOctave = defaultOctave;
         var noteOffsets = Map.ofEntries(
             Map.entry("C", 0), Map.entry("C#", 1), Map.entry("Db", 1),
             Map.entry("D", 2), Map.entry("D#", 3), Map.entry("Eb", 3),
