@@ -5,6 +5,9 @@
     "timeSignature": "4/4",
     "tracks": [
       {
+        "defaultOctave": 1,
+        "defaultVelocity": 100,
+        "defaultNoteDuration": 1,
         "instrument": "Piano",
         "notes": [
           "B-1:1.&G:1.",
