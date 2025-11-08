@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -15,6 +14,7 @@ import org.json.JSONObject;
 import pt.up.fe.els2025.semanticModel.dto.*;
 
 import static pt.up.fe.els2025.semanticModel.dto.KeySignatureMap.*;
+import static pt.up.fe.els2025.utils.Utils.noteToMidiPitch;
 
 public final class Parser {
 
@@ -26,6 +26,7 @@ public final class Parser {
     private static String defaultKeySignature = "C";
     private static Set<String> keySharps = null;
     private static Set<String> keyFlats = null;
+    private static PitchContext pitchContext = new PitchContext(defaultOctave, keySharps, keyFlats);
 
     private static final Pattern NOTE_PATTERN = Pattern.compile(
         "([A-G](?:#|b)?[+-]?\\d*|R)" +   // pitch or rest
@@ -171,7 +172,7 @@ public final class Parser {
                 events.add(rest);
             } else {
                 NoteEventDto note = new NoteEventDto();
-                note.pitch = noteToMidiPitch(symbol);
+                note.pitch = noteToMidiPitch(symbol, pitchContext);
                 note.velocity = velocity;
                 note.start = start;
                 note.length = duration;
@@ -194,54 +195,6 @@ public final class Parser {
     
         if (dot) dur *= 1.5; // add half of the duration
         return dur;
-    }
-
-    /**
-     *  Key with number -> Absolute octave
-     *  Key with +/- and number -> Relative to base Octave
-     *
-     *
-     * @param note
-     * @return returns the pitch value of the note
-     */
-    private static int noteToMidiPitch(String note) {
-        int baseOctave = defaultOctave;
-        var noteOffsets = Map.ofEntries(
-            Map.entry("C", 0), Map.entry("C#", 1), Map.entry("Db", 1),
-            Map.entry("D", 2), Map.entry("D#", 3), Map.entry("Eb", 3),
-            Map.entry("E", 4), Map.entry("F", 5), Map.entry("F#", 6),
-            Map.entry("Gb", 6), Map.entry("G", 7), Map.entry("G#", 8),
-            Map.entry("Ab", 8), Map.entry("A", 9), Map.entry("A#", 10),
-            Map.entry("Bb", 10), Map.entry("B", 11)
-        );
-
-        Matcher m = Pattern.compile("(=)?([A-G](?:#|b)?)([+-]?)(\\d*)").matcher(note); // pattern might be wrong (accepts +- without number afterwards)
-        if (!m.matches()) throw new IllegalArgumentException("Invalid note: " + note);
-
-        boolean ignoreKey = m.group(1) != null; // '=' represents the ♮ symbol that cancels signature
-
-        String pitchName = m.group(2);
-        String baseLetter = pitchName.substring(0, 1);  // e.g. "F" from "F" or "F#"
-        int noteOffset = noteOffsets.get(pitchName);    // pitch offset because of the note name
-        if (!ignoreKey && !pitchName.contains("#") && !pitchName.contains("b")) { // apply key signature offset
-            if (keySharps.contains(baseLetter)) noteOffset += 1;
-            else if (keyFlats.contains(baseLetter)) noteOffset -= 1;
-        }
-
-        boolean noSign = m.group(3).isEmpty(); // no + or no -
-        boolean noNumber = m.group(4).isEmpty();
-        int octave = baseOctave + 1; // add 1 because yes
-
-
-        if (noSign) {
-             if (!noNumber) // Absolute octave
-                octave = Integer.parseInt(m.group(4));
-        }
-        else { // relative octave
-            octave += Integer.parseInt(m.group(3) + m.group(4));
-        }
-
-        return octave * 12 + noteOffset;
     }
 
     

@@ -15,10 +15,13 @@ public class MidiPlayer {
     public static void play(SequenceDto seq) {
 
         FlattenedSequence flatSeq = Expander.expand(seq);
+        play(flatSeq);
 
+    }
+    public static void play(FlattenedSequence seq) {
         Sequence midiSeq;
         try {
-            midiSeq = MidiHandler.handle(flatSeq);
+            midiSeq = MidiHandler.handle(seq);
         } catch (InvalidMidiDataException e) {
             throw new RuntimeException(e) ;
         }
@@ -57,6 +60,5 @@ public class MidiPlayer {
         catch (Exception ex) {
             throw new RuntimeException(ex);
         }
-
     }
 }
