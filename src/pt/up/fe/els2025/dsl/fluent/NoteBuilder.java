@@ -2,6 +2,8 @@ package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.engine.FlattenedNote;
 
+import static pt.up.fe.els2025.utils.Utils.noteToMidiPitch;
+
 public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     private final TrackBuilder t;
     private int pitch;
@@ -12,6 +14,13 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     NoteBuilder(TrackBuilder t) { this.t = t; }
 
     public NoteBuilder pitch(int midiPitch) { this.pitch = midiPitch; return this; }
+
+    public NoteBuilder pitch(String symbol) {
+        int midi = noteToMidiPitch(symbol,
+                t.baseOctave, t.keySharps, t.keyFlats);
+        return pitch(midi);
+    }
+
     public NoteBuilder velocity(int vel) { this.velocity = TrackBuilder.clamp(vel,1,127); return this; }
     @Override public NoteBuilder beats(double beats) { this.beats = beats; return this; }
     @Override public NoteBuilder at(double startBeat) { this.startBeatOverride = startBeat; return this; }

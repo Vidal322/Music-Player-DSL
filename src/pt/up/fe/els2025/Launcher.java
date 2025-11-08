@@ -18,7 +18,26 @@ public class Launcher {
         Path wish = Path.of("./src/pt/up/fe/els2025/sequences/objective.json");
         SequenceDto seq = Parser.parse(wish);
 
-                MidiPlayer.play(seq);
+        FlattenedSequence fs = sequence()
+                .bpm(100).timeSig(4,4)
+                .key("G").baseOctave(4)                 // sequence defaults
+
+                .track(0).program(0)                    // piano
+                .note("C4").beats(1).velocity(90).add()
+                .chord("C4","E4","G4").beats(2).add()
+                .rest().beats(1).add()
+                .endTrack()
+
+                .track(9).key("C").baseOctave(2)       // drums: override context if you want
+                .note("C").beats(0.5).add()
+                .note(36).at(0).beats(1).add()
+                .note(38).at(2).beats(1).add()
+                .endTrack()
+
+                .build();
+
+        MidiPlayer.play(fs);
+
 
 
     }

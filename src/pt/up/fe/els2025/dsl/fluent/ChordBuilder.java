@@ -12,6 +12,15 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     ChordBuilder(TrackBuilder t) { this.t = t; }
 
     public ChordBuilder pitches(int... midiPitches) { this.pitches = midiPitches; return this; }
+    public ChordBuilder pitches(String... symbols) {
+        int[] midi = new int[symbols.length];
+        for (int i = 0; i < symbols.length; i++) {
+            midi[i] = pt.up.fe.els2025.utils.Utils.noteToMidiPitch(symbols[i],
+                    t.baseOctave, t.keySharps, t.keyFlats);
+        }
+        return pitches(midi);
+    }
+
     public ChordBuilder velocity(int vel) { this.velocity = TrackBuilder.clamp(vel,1,127); return this; }
     @Override public ChordBuilder beats(double beats) { this.beats = beats; return this; }
     @Override public ChordBuilder at(double startBeat) { this.startBeatOverride = startBeat; return this; }

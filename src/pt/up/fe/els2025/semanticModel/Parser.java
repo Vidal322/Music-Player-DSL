@@ -26,7 +26,7 @@ public final class Parser {
     private static String defaultKeySignature = "C";
     private static Set<String> keySharps = null;
     private static Set<String> keyFlats = null;
-    private static PitchContext pitchContext = new PitchContext(defaultOctave, keySharps, keyFlats);
+    private static final PitchContext pitchContext = new PitchContext(defaultOctave, keySharps, keyFlats);
 
     private static final Pattern NOTE_PATTERN = Pattern.compile(
         "([A-G](?:#|b)?[+-]?\\d*|R)" +   // pitch or rest
