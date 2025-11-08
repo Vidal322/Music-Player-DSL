@@ -1,6 +1,6 @@
 package pt.up.fe.els2025.engine;
 
-import pt.up.fe.els2025.dsl.dto.*;
+import pt.up.fe.els2025.semanticModel.dto.*;
 
 import java.util.*;
 

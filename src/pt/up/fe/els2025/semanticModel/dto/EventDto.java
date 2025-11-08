@@ -1,4 +1,4 @@
-package pt.up.fe.els2025.dsl.dto;
+package pt.up.fe.els2025.semanticModel.dto;
 
 public  interface EventDto {
     double getLength();

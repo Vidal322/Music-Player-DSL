@@ -1,28 +1,20 @@
-package pt.up.fe.els2025;
+package pt.up.fe.els2025.midi;
 
-import java.nio.file.Path;
-import java.util.concurrent.CountDownLatch;
+import pt.up.fe.els2025.engine.Expander;
+import pt.up.fe.els2025.engine.FlattenedSequence;
+import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
 
 import javax.sound.midi.InvalidMidiDataException;
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.Sequence;
 import javax.sound.midi.Sequencer;
+import java.util.concurrent.CountDownLatch;
 
-import pt.up.fe.els2025.dsl.Parser;
-import pt.up.fe.els2025.dsl.dto.SequenceDto;
-import pt.up.fe.els2025.engine.Expander;
-import pt.up.fe.els2025.engine.FlattenedSequence;
-import pt.up.fe.els2025.midi.MidiHandler;
+public class MidiPlayer {
 
-public class Player {
+    public static void play(SequenceDto seq) {
 
-    public static void main (String[] args) {
-
-        Path wish = Path.of("./src/pt/up/fe/els2025/sequences/objective.json");
-
-        SequenceDto seqWish = Parser.parse(wish);
-
-        FlattenedSequence flatSeq = Expander.expand(seqWish);
+        FlattenedSequence flatSeq = Expander.expand(seq);
 
         Sequence midiSeq;
         try {
@@ -50,7 +42,7 @@ public class Player {
             sequencer.setSequence(midiSeq);
 
             // Specifies the beat rate in beats per minute.
-            sequencer.setTempoInBPM(seqWish.bpm);
+            sequencer.setTempoInBPM(seq.bpm);
 
             // Sequencer starts to play notes
             sequencer.start();
@@ -66,7 +58,5 @@ public class Player {
             throw new RuntimeException(ex);
         }
 
-
     }
-
 }

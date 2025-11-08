@@ -1,4 +1,4 @@
-package pt.up.fe.els2025.dsl;
+package pt.up.fe.els2025.semanticModel;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import pt.up.fe.els2025.dsl.dto.*;
+import pt.up.fe.els2025.semanticModel.dto.*;
 
-import static pt.up.fe.els2025.dsl.dto.KeySignatureMap.*;
+import static pt.up.fe.els2025.semanticModel.dto.KeySignatureMap.*;
 
 public final class Parser {
 
