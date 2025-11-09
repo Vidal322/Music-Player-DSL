@@ -44,7 +44,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     /** Absolute start position in beats  */
     @Override
     public NoteBuilder at(double startBeat) {
-        this.startBeatOverride = startBeat;
+        this.startBeatOverride = t.barStartBeat + startBeat;
         return this;
     }
 

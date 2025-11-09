@@ -19,7 +19,7 @@ public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
 
     @Override
     public RestBuilder at(double startBeat) {
-        this.startBeatOverride = startBeat;
+        this.startBeatOverride = t.barStartBeat + startBeat;
         return this;
     }
 

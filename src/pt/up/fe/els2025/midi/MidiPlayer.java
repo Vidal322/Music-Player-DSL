@@ -2,6 +2,7 @@ package pt.up.fe.els2025.midi;
 
 import pt.up.fe.els2025.engine.Expander;
 import pt.up.fe.els2025.engine.FlattenedSequence;
+import pt.up.fe.els2025.engine.Validator;
 import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
 
 import javax.sound.midi.InvalidMidiDataException;
@@ -15,6 +16,18 @@ public class MidiPlayer {
     public static void play(SequenceDto seq) {
 
         FlattenedSequence flatSeq = Expander.expand(seq);
+        Validator.Result result = Validator.validate(seq);
+
+        if (!result.ok()) {
+            System.out.println("Errors:");
+            result.errors().forEach(e -> System.out.println("  - " + e));
+        }
+        if (result.hasWarn()) {
+            System.out.println("Warnings:");
+            result.warnings().forEach(w -> System.out.println("  - " + w));
+        }
+
+
         play(flatSeq);
 
     }

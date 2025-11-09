@@ -259,8 +259,7 @@ public class Launcher {
 
                 .endTrack()
 
-                                .build();
-
+                .build();
 
 
 

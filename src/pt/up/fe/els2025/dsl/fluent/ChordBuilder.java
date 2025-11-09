@@ -44,7 +44,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     /** Absolute start position in beats (optional). */
     @Override
     public ChordBuilder at(double startBeat) {
-        this.startBeatOverride = startBeat;
+        this.startBeatOverride = t.barStartBeat + startBeat;
         return this;
     }
 
