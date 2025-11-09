@@ -24,7 +24,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
 
     /** Set pitch from symbolic note (e.g., "C4", "F#5", "=E3", "Bb+1"). */
     public NoteBuilder pitch(String symbol) {
-        int midi = noteToMidiPitch(symbol, t.baseOctave, t.keySharps, t.keyFlats);
+        int midi = noteToMidiPitch(symbol, t.pitchCtx.baseOctave(), t.pitchCtx.keySharps(), t.pitchCtx.keyFlats());
         return pitch(midi);
     }
 

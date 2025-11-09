@@ -6,8 +6,7 @@ import java.util.Set;
  * Represents the harmonic and octave context used for interpreting
  * symbolic note names (e.g., "F#", "Bb+1") into MIDI pitches.
  *
- * This object is immutable and passed to utilities such as
- * pt.up.fe.els2025.utils.Utils.noteToMidiPitch().
+ *
  */
 public record PitchContext(
         int baseOctave,

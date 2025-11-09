@@ -23,7 +23,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     public ChordBuilder pitches(String... symbols) {
         int[] midi = new int[symbols.length];
         for (int i = 0; i < symbols.length; i++) {
-            midi[i] = noteToMidiPitch(symbols[i], t.baseOctave, t.keySharps, t.keyFlats);
+            midi[i] = noteToMidiPitch(symbols[i], t.pitchCtx.baseOctave(), t.pitchCtx.keySharps(), t.pitchCtx.keyFlats());
         }
         return pitches(midi);
     }

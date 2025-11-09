@@ -20,6 +20,8 @@ public final class TrackBuilder {
     double barStartBeat = 0.0;   // absolute start beat of current bar
     int defaultVelocity = 100;
 
+    PitchContext pitchCtx;
+
     int baseOctave;
     Set<String> keySharps;
     Set<String> keyFlats;
@@ -39,10 +41,9 @@ public final class TrackBuilder {
         this.ticksPerBeat = parent.ticksPerBeat();
         this.beatsPerMeasure = parent.beatsPerMeasure();
 
-        this.baseOctave = baseOctave;
-        this.keySharps = keySharps;
-        this.keyFlats = keyFlats;
         this.keyName = keyName;
+
+        this.pitchCtx = new PitchContext(baseOctave, keySharps, keyFlats);
 
         // start with an empty first measure
         startNewMeasure();
