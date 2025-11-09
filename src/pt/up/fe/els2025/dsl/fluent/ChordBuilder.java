@@ -10,6 +10,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     private int velocity = 100;
     private double beats = 1.0;
     private Double startBeatOverride = null;
+    private boolean tieToNext = false;
 
     ChordBuilder(TrackBuilder t) { this.t = t; }
 
@@ -59,6 +60,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
             n.velocity = this.velocity;
             n.start = start;
             n.length = this.beats;
+            n.tieToNext= tieToNext;
             t.addNoteEvent(n);
         }
 

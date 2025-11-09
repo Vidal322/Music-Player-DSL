@@ -35,14 +35,14 @@ public class Launcher {
                 .rest().beats(1).add()
                 .note("F").beats(0.25).add()
                 .note("F").beats(0.25).add()
-                // m.2
+                // m.2*/
                 .measure()
                 .note("G").beats(0.5).add()
                 .note("F").beats(0.5).add()
                 .note("G").beats(0.5).add()
                 .note("B").beats(1).add()
                 .note("E").beats(1).add()
-                .note("E").beats(0.5).add()// has to tie to next
+                .note("E").beats(0.5).tie().add()
                 // m.3
                 .measure()
                 .note("E").beats(0.5).add()
@@ -157,7 +157,7 @@ public class Launcher {
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
 
-.measure()
+                .measure()
                 .rest().beats(0.5).add()
                 .note("E").beats(0.25).add()
                 .note("E").beats(0.25).add()
@@ -180,7 +180,7 @@ public class Launcher {
                 .note("E").beats(0.5).add()
                 .note("D").beats(0.5).add()
 
-                                .measure()
+                .measure()
                 .rest().beats(0.5).add()
                 .note("E").beats(0.25).add()
                 .note("E").beats(0.25).add()
@@ -210,7 +210,7 @@ public class Launcher {
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
 
-.measure()
+                .measure()
                 .rest().beats(0.5).add()
                 .note("E").beats(0.25).add()
                 .note("E").beats(0.25).add()
