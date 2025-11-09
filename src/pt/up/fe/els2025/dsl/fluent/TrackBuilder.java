@@ -16,8 +16,8 @@ public final class TrackBuilder {
     final double ticksPerBeat;
     final double beatsPerMeasure;
 
-    double cursorBeat = 0.0;
-    double barStartBeat = 0.0;
+    double cursorBeat = 0.0;     // absolute position in beats from track start
+    double barStartBeat = 0.0;   // absolute start beat of current bar
     int defaultVelocity = 100;
 
     int baseOctave;
@@ -26,21 +26,26 @@ public final class TrackBuilder {
     String keyName;
     String instrumentName = "Piano";
 
-    // Keep a running list of events (for now all in a single measure)
-    final List<EventDto> currentEvents = new ArrayList<>();
+    // Real multi-measure support
+    final List<MeasureDto> measures = new ArrayList<>();
+    MeasureDto currentMeasure;
 
     TrackBuilder(SequenceBuilder parent, int channel, int baseOctave,
                  Set<String> keySharps, Set<String> keyFlats, String keyName) {
 
         this.parent = parent;
         this.out.channel = channel;
-        this.out.program = 0; // will be set via instrument()
+        this.out.program = 0; // set via instrument()
         this.ticksPerBeat = parent.ticksPerBeat();
         this.beatsPerMeasure = parent.beatsPerMeasure();
+
         this.baseOctave = baseOctave;
         this.keySharps = keySharps;
         this.keyFlats = keyFlats;
         this.keyName = keyName;
+
+        // start with an empty first measure
+        startNewMeasure();
     }
 
     /* ================= Configuration ================= */
@@ -84,18 +89,38 @@ public final class TrackBuilder {
 
     /* ================= Temporal navigation ================= */
 
+    /**
+     * Explicitly begin a new measure.
+     * If we are mid-bar, snap the cursor to the next bar boundary first.
+     */
     public TrackBuilder measure() {
         double inBar = cursorBeat - barStartBeat;
+
         if (inBar > 0) {
             double toNext = Math.ceil(inBar / beatsPerMeasure) * beatsPerMeasure - inBar;
             cursorBeat += toNext;
+            barStartBeat = cursorBeat;
+            startNewMeasure();
+            return this;
         }
-        barStartBeat = cursorBeat;
+
+        // inBar == 0: we are exactly on a bar line
+        // only start a new measure if the current one already has events
+        if (currentMeasure != null && currentMeasure.events != null && !currentMeasure.events.isEmpty()) {
+            barStartBeat = cursorBeat;
+            startNewMeasure();
+        }
         return this;
     }
 
+    /** Advance time without creating events. */
     public TrackBuilder advance(double beats) {
         cursorBeat += beats;
+        // ensure bar windows keep up if we moved beyond current bar
+        while (cursorBeat > barStartBeat + beatsPerMeasure) {
+            barStartBeat += beatsPerMeasure;
+            startNewMeasure();
+        }
         return this;
     }
 
@@ -134,31 +159,34 @@ public final class TrackBuilder {
     /* ================= Finalization ================= */
 
     public SequenceBuilder endTrack() {
-        // Sort events by start time, then pitch
-        currentEvents.sort(Comparator
-                .comparingDouble(EventDto::getStart)
-                .thenComparingInt(e -> (e instanceof NoteEventDto n) ? n.pitch : 0));
+        // Sort events inside each measure
+        for (MeasureDto m : measures) {
+            if (m.events == null) continue;
+            m.events.sort(Comparator
+                    .comparingDouble(EventDto::getStart)
+                    .thenComparingInt(e -> (e instanceof NoteEventDto n) ? n.pitch : 0));
+        }
 
-        // Wrap events into a single measure (for now)
-        MeasureDto measure = new MeasureDto();
-        measure.events = currentEvents;
-        out.measures = List.of(measure);
-
+        out.measures = measures;
         return parent.addTrack(out);
     }
 
     /* ================= Helpers for Builders ================= */
 
     void addNoteEvent(NoteEventDto n) {
-        currentEvents.add(n);
+        addEventIntoCorrectMeasure(n);
     }
 
     void addRestEvent(RestEventDto r) {
-        currentEvents.add(r);
+        addEventIntoCorrectMeasure(r);
     }
 
     void advanceCursor(double beats) {
         cursorBeat += beats;
+        while (cursorBeat > barStartBeat + beatsPerMeasure) {
+            barStartBeat += beatsPerMeasure;
+            startNewMeasure();
+        }
     }
 
     double currentBeat() {
@@ -168,4 +196,37 @@ public final class TrackBuilder {
     static int clamp(int v, int lo, int hi) {
         return Math.max(lo, Math.min(hi, v));
     }
+
+    /* ================= Internal measure management ================= */
+
+    private void startNewMeasure() {
+        MeasureDto m = new MeasureDto();
+        m.events = new ArrayList<>();
+        measures.add(m);
+        currentMeasure = m;
+    }
+
+    /**
+     * Place an event in the appropriate measure based on its absolute start time.
+     * If the event starts beyond current bar, create intermediate empty measures as needed.
+     */
+    private void addEventIntoCorrectMeasure(EventDto e) {
+        // Move forward to the measure that contains e.start (absolute)
+        while (e.getStart() >= barStartBeat + beatsPerMeasure) {
+            barStartBeat += beatsPerMeasure;
+            startNewMeasure();
+        }
+
+        // Convert absolute start -> measure-local start
+        double local = e.getStart() - barStartBeat;
+
+        if (e instanceof NoteEventDto n) {
+            n.start = local;
+        } else if (e instanceof RestEventDto r) {
+            r.start = local;
+        }
+
+        currentMeasure.events.add(e);
+    }
+
 }
