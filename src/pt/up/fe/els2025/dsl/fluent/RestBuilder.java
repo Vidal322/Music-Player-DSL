@@ -1,26 +1,48 @@
 package pt.up.fe.els2025.dsl.fluent;
 
+import pt.up.fe.els2025.semanticModel.dto.RestEventDto;
+
 public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
     private final TrackBuilder t;
     private double beats = 1.0;
     private Double startBeatOverride = null;
 
-    RestBuilder(TrackBuilder t) { this.t = t; }
+    RestBuilder(TrackBuilder t) {
+        this.t = t;
+    }
 
-    @Override public RestBuilder beats(double beats) { this.beats = beats; return this; }
-    @Override public RestBuilder at(double startBeat) { this.startBeatOverride = startBeat; return this; }
+    @Override
+    public RestBuilder beats(double beats) {
+        this.beats = beats;
+        return this;
+    }
+
+    @Override
+    public RestBuilder at(double startBeat) {
+        this.startBeatOverride = startBeat;
+        return this;
+    }
 
     @Override
     public TrackBuilder add() {
-        // no MIDI events; only time advancement if not positioned explicitly in the past
+        double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
+
+        RestEventDto rest = new RestEventDto();
+        rest.start = start;
+        rest.length = this.beats;
+
+        t.addRestEvent(rest);
+
+        // Advance the cursor automatically unless placed explicitly in the past/future
         if (startBeatOverride == null) {
-            t.cursorBeat += beats;
+            t.advanceCursor(this.beats);
         } else {
-            // explicit placement: if user schedules a rest at a fixed location that is >= cursor,
-            // move the cursor to end of that rest; else leave cursor unchanged (rest is "out-of-time").
             double end = startBeatOverride + beats;
-            if (end > t.cursorBeat) t.cursorBeat = end;
+            if (end > t.currentBeat()) {
+                t.advanceCursor(end - t.currentBeat());
+            }
         }
+
         return t;
     }
 }

@@ -8,4 +8,8 @@ public class RestEventDto implements EventDto {
     public double getLength() {
         return length;
     }
+    @Override
+    public double getStart() {
+        return start;
+    }
 }

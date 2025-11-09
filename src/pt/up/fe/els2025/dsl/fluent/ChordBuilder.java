@@ -1,6 +1,8 @@
 package pt.up.fe.els2025.dsl.fluent;
 
-import pt.up.fe.els2025.engine.FlattenedNote;
+import pt.up.fe.els2025.semanticModel.dto.NoteEventDto;
+
+import static pt.up.fe.els2025.utils.Utils.noteToMidiPitch;
 
 public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     private final TrackBuilder t;
@@ -11,29 +13,58 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
 
     ChordBuilder(TrackBuilder t) { this.t = t; }
 
-    public ChordBuilder pitches(int... midiPitches) { this.pitches = midiPitches; return this; }
+    /** Set pitches as MIDI numbers (0–127). */
+    public ChordBuilder pitches(int... midiPitches) {
+        this.pitches = midiPitches;
+        return this;
+    }
+
+    /** Set pitches from symbolic notes (e.g., "C4","E4","G4"). */
     public ChordBuilder pitches(String... symbols) {
         int[] midi = new int[symbols.length];
         for (int i = 0; i < symbols.length; i++) {
-            midi[i] = pt.up.fe.els2025.utils.Utils.noteToMidiPitch(symbols[i],
-                    t.baseOctave, t.keySharps, t.keyFlats);
+            midi[i] = noteToMidiPitch(symbols[i], t.baseOctave, t.keySharps, t.keyFlats);
         }
         return pitches(midi);
     }
 
-    public ChordBuilder velocity(int vel) { this.velocity = TrackBuilder.clamp(vel,1,127); return this; }
-    @Override public ChordBuilder beats(double beats) { this.beats = beats; return this; }
-    @Override public ChordBuilder at(double startBeat) { this.startBeatOverride = startBeat; return this; }
+    /** Apply the same velocity to all chord tones. */
+    public ChordBuilder velocity(int vel) {
+        this.velocity = TrackBuilder.clamp(vel, 1, 127);
+        return this;
+    }
 
+    /** Duration in beats. */
+    @Override
+    public ChordBuilder beats(double beats) {
+        this.beats = beats;
+        return this;
+    }
+
+    /** Absolute start position in beats (optional). */
+    @Override
+    public ChordBuilder at(double startBeat) {
+        this.startBeatOverride = startBeat;
+        return this;
+    }
+
+    /** Emit NoteEventDtos (one per pitch) with identical start/length/velocity. */
     @Override
     public TrackBuilder add() {
-        double start = startBeatOverride != null ? startBeatOverride : t.cursorBeat;
-        long on  = t.toTick(start);
-        long off = t.toTick(start + beats);
+        double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
+
         for (int p : pitches) {
-            t.out.notes.add(new FlattenedNote(t.out.channel, p, velocity, on, off));
+            NoteEventDto n = new NoteEventDto();
+            n.pitch = p;
+            n.velocity = this.velocity;
+            n.start = start;
+            n.length = this.beats;
+            t.addNoteEvent(n);
         }
-        if (startBeatOverride == null) t.cursorBeat += beats;
+
+        if (startBeatOverride == null) {
+            t.advanceCursor(this.beats);
+        }
         return t;
     }
 }
