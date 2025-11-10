@@ -169,7 +169,7 @@ public final class TrackBuilder {
             if (m.events == null) continue;
             m.events.sort(Comparator
                     .comparingDouble(EventDto::getStart)
-                    .thenComparingInt(e -> (e instanceof NoteEventDto n) ? n.pitch : 0));
+                    .thenComparingInt(e -> (e instanceof NoteEventDto n) ? n.pitch() : 0));
         }
 
         out.measures = measures;
@@ -225,11 +225,7 @@ public final class TrackBuilder {
         // Convert absolute start -> measure-local start
         double local = e.getStart() - barStartBeat;
 
-        if (e instanceof NoteEventDto n) {
-            n.start = local;
-        } else if (e instanceof RestEventDto r) {
-            r.start = local;
-        }
+        e = e.withStart(local);
 
         currentMeasure.events.add(e);
     }

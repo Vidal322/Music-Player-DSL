@@ -130,7 +130,7 @@ public final class Validator {
             // Defensive local sort (in-measure)
             m.events.sort(Comparator
                     .comparingDouble(EventDto::getStart)
-                    .thenComparingInt(e -> (e instanceof NoteEventDto nn) ? (nn.pitch != null ? nn.pitch : -1) : -1));
+                    .thenComparingInt(e -> (e instanceof NoteEventDto nn) ? (nn.pitch() != null ? nn.pitch() : -1) : -1));
 
             for (int ei = 0; ei < m.events.size(); ei++) {
                 EventDto e = m.events.get(ei);
@@ -156,7 +156,7 @@ public final class Validator {
                 // Specific checks for notes
                 if (e instanceof NoteEventDto n) {
                     List<Integer> pitches = toPitchListForValidation(n, r, ePath);
-                    Integer vel = n.velocity;
+                    Integer vel = n.velocity();
 
                     if (vel == null) {
                         //r.warn(ePath + ": velocity is null (will default later)");
@@ -164,8 +164,8 @@ public final class Validator {
                         r.err(ePath + ": velocity out of range 1..127 (got " + vel + ")");
                     }
 
-                    double onAbs  = measureOffset + n.start;
-                    double offAbs = measureOffset + n.start + n.length;
+                    double onAbs  = measureOffset + n.start();
+                    double offAbs = measureOffset + n.start() + n.length();
 
                     for (int p : pitches) {
                         if (p < 0 || p > 127) {
@@ -181,7 +181,7 @@ public final class Validator {
                         lastOffByPitch.put(p, offAbs);
 
                         // tie continuity check
-                        if (Boolean.TRUE.equals(n.tieToNext)) {
+                        if (Boolean.TRUE.equals(n.tieToNext())) {
                             tiePendingOffByPitch.put(p, offAbs);
                         } else {
                             // if a tie was pending, ensure continuity to this note (same pitch, onAbs == prev offAbs)
@@ -207,8 +207,8 @@ public final class Validator {
     }
 
     private static List<Integer> toPitchListForValidation(NoteEventDto n, Result r, String ePath) {
-        if (n.pitches != null && !n.pitches.isEmpty()) return n.pitches;
-        if (n.pitch != null) return List.of(n.pitch);
+        if (n.pitches() != null && !n.pitches().isEmpty()) return n.pitches();
+        if (n.pitch() != null) return List.of(n.pitch());
         r.err(ePath + ": note must have 'pitch' or non-empty 'pitches'");
         return List.of();
     }

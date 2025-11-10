@@ -64,12 +64,15 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     public TrackBuilder add() {
         double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
 
-        NoteEventDto n = new NoteEventDto();
-        n.pitch = this.pitch;
-        n.velocity = this.velocity;
-        n.start = start;
-        n.length = this.beats;
-        n.tieToNext = tieToNext;
+        NoteEventDto n = new NoteEventDto(
+            this.pitch,
+            null,
+            this.velocity,
+            start,
+            this.beats,
+            tieToNext
+        );
+
 
         t.addNoteEvent(n);
 

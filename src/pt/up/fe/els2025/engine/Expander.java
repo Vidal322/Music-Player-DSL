@@ -63,11 +63,11 @@ import java.util.*;
 
                     if (ev instanceof NoteEventDto n) {
                         List<Integer> pitches = toPitchList(n);
-                        int velocity = n.velocity;
-                        long on  = toTick(beatOffset + n.start, ticksPerBeat);
-                        long off = toTick(beatOffset + n.start + n.length, ticksPerBeat);
+                        int velocity = n.velocity();
+                        long on  = toTick(beatOffset + n.start(), ticksPerBeat);
+                        long off = toTick(beatOffset + n.start() + n.length(), ticksPerBeat);
 
-                        if (Boolean.TRUE.equals(n.tieToNext)) {
+                        if (Boolean.TRUE.equals(n.tieToNext())) {
                             for (int p : pitches) {
                                 open.computeIfAbsent(p, k -> new OpenNote(out.channel, p, velocity, on))
                                         .extendTo(off);
@@ -107,8 +107,8 @@ import java.util.*;
         /* ================== Helpers ================== */
 
         private static List<Integer> toPitchList(NoteEventDto n) {
-            if (n.pitches != null && !n.pitches.isEmpty()) return n.pitches;
-            if (n.pitch != null) return List.of(n.pitch);
+            if (n.pitches() != null && !n.pitches().isEmpty()) return n.pitches();
+            if (n.pitch() != null) return List.of(n.pitch());
             throw new IllegalArgumentException("Note event must have 'pitch' or 'pitches'.");
         }
 
