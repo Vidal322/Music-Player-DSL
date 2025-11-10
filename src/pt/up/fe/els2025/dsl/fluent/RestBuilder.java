@@ -27,9 +27,10 @@ public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
     public TrackBuilder add() {
         double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
 
-        RestEventDto rest = new RestEventDto();
-        rest.start = start;
-        rest.length = this.beats;
+        RestEventDto rest = new RestEventDto(
+            start,
+            this.beats
+        );
 
         t.addRestEvent(rest);
 

@@ -64,12 +64,15 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
 
         for (int p : pitches) {
-            NoteEventDto n = new NoteEventDto();
-            n.pitch = p;
-            n.velocity = this.velocity;
-            n.start = start;
-            n.length = this.beats;
-            n.tieToNext= tieToNext;
+            NoteEventDto n = new NoteEventDto(
+                p,
+                null,
+                this.velocity,
+                start,
+                this.beats,
+                tieToNext
+            );
+
             t.addNoteEvent(n);
         }
 
