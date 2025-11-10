@@ -10,6 +10,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     private int velocity = 100;
     private double beats = 1.0;
     private Double startBeatOverride = null;
+    private boolean tieToNext = false;
 
     ChordBuilder(TrackBuilder t) { this.t = t; }
 
@@ -33,7 +34,16 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         this.velocity = TrackBuilder.clamp(vel, 1, 127);
         return this;
     }
-
+    /** Don't off note at the end of the measure */
+    public ChordBuilder tieToNext() {
+        this.tieToNext = true;
+        return this;
+    }
+    /** Dotted chords' beats increase by 50% */
+    public ChordBuilder dot() {
+        this.beats *= 1.5;
+        return this;
+    }
     /** Duration in beats. */
     @Override
     public ChordBuilder beats(double beats) {
@@ -59,6 +69,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
             n.velocity = this.velocity;
             n.start = start;
             n.length = this.beats;
+            n.tieToNext= tieToNext;
             t.addNoteEvent(n);
         }
 
@@ -67,4 +78,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         }
         return t;
     }
+
+    public ChordBuilder for_(double beats) { return beats(beats); }
+
 }

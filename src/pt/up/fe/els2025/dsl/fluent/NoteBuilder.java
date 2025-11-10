@@ -11,6 +11,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     private int velocity = 100;
     private double beats = 1.0;
     private Double startBeatOverride = null; // if set, cursor won't auto-advance
+    private boolean tieToNext = false;
 
     NoteBuilder(TrackBuilder t) {
         this.t = t;
@@ -31,6 +32,16 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     /** Set note-on velocity (1–127). */
     public NoteBuilder velocity(int vel) {
         this.velocity = TrackBuilder.clamp(vel, 1, 127);
+        return this;
+    }
+    /** Don't Off note at the end of the measure*/
+    public NoteBuilder tie() {
+        this.tieToNext = true;
+        return this;
+    }
+    /** Dotted note beats increases by 50% */
+    public NoteBuilder dot() {
+        this.beats *= 1.5;
         return this;
     }
 
@@ -58,6 +69,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
         n.velocity = this.velocity;
         n.start = start;
         n.length = this.beats;
+        n.tieToNext = tieToNext;
 
         t.addNoteEvent(n);
 
@@ -66,4 +78,11 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
         }
         return t;
     }
+
+    /** Alias for beats()  */
+
+    public NoteBuilder for_(double beats) {
+        return beats(beats);
+    }
+    
 }

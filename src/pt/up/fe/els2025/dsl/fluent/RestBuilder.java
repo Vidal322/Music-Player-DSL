@@ -33,7 +33,6 @@ public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
 
         t.addRestEvent(rest);
 
-        // Advance the cursor automatically unless placed explicitly in the past/future
         if (startBeatOverride == null) {
             t.advanceCursor(this.beats);
         } else {
@@ -42,7 +41,6 @@ public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
                 t.advanceCursor(end - t.currentBeat());
             }
         }
-
         return t;
     }
 }

@@ -39,8 +39,7 @@ public class Launcher {
                 .note("G").beats(0.5).add()
                 .note("B").beats(1).add()
                 .note("E").beats(1).add()
-                .note("E").beats(0.5).add()// has to tie to next
-                
+                .note("E").beats(0.5).tie().add()
                 // m.3
                 .measure()
                 .note("E").beats(0.5).add()
@@ -238,7 +237,7 @@ public class Launcher {
                 .note("G").beats(0.5).add()
                 .note("E").beats(0.5).add()
 
-                // m.13 (2)
+                //z m.13 (2)
                 .measure()
                 .chord("G","B").beats(0.5).add()
                 .chord("G","B").beats(0.5).add()
