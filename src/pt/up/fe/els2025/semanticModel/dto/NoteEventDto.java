@@ -2,14 +2,31 @@ package pt.up.fe.els2025.semanticModel.dto;
 
 import java.util.List;
 
-public class NoteEventDto implements EventDto {
-    public Integer pitch;
-    public List<Integer> pitches;
-    public int velocity;
-    public double start;
-    public double length;
-    public Boolean tieToNext;
+public record NoteEventDto(
+        Integer pitch,
+        List<Integer> pitches,
+        int velocity,
+        double start,
+        double length,
+        Boolean tieToNext
+) implements EventDto {
+    @Override
+    public double getLength() {
+        return this.length;
+    }
 
+    @Override
+    public double getStart() {
+        return this.start;
+    }
+
+    public NoteEventDto withStart(double newStart) {
+        return new NoteEventDto(pitch, pitches, velocity, newStart, length, tieToNext);
+    }
+}
+
+
+/*
     @Override
     public double getLength() {
         return length;
@@ -19,4 +36,4 @@ public class NoteEventDto implements EventDto {
     public double getStart() {
         return start;
     }
-}
+}*/

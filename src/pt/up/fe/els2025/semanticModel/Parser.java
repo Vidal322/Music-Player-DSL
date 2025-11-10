@@ -166,16 +166,20 @@ public final class Parser {
             int velocity = (velStr != null) ? Integer.parseInt(velStr) : defaultVelocity;
 
             if (symbol.equalsIgnoreCase("R")) {
-                RestEventDto rest = new RestEventDto();
-                rest.start = start;
-                rest.length = duration;
+                RestEventDto rest = new RestEventDto(
+                    start,
+                    duration
+                );
                 events.add(rest);
             } else {
-                NoteEventDto note = new NoteEventDto();
-                note.pitch = noteToMidiPitch(symbol, pitchContext);
-                note.velocity = velocity;
-                note.start = start;
-                note.length = duration;
+                NoteEventDto note = new NoteEventDto(
+                    noteToMidiPitch(symbol, pitchContext),
+                    null,
+                    velocity,
+                    start,
+                    duration,
+                    false
+                );
                 events.add(note);
             }
         }

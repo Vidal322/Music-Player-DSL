@@ -1,8 +1,9 @@
 package pt.up.fe.els2025.semanticModel.dto;
 
-public class RestEventDto implements EventDto {
-    public double start;
-    public double length;
+public record RestEventDto  (
+    double start,
+    double length
+) implements EventDto {
 
     @Override
     public double getLength() {
@@ -12,4 +13,9 @@ public class RestEventDto implements EventDto {
     public double getStart() {
         return start;
     }
+
+    public RestEventDto withStart(double newStart) {
+        return new RestEventDto(newStart, length);
+    }
+
 }
