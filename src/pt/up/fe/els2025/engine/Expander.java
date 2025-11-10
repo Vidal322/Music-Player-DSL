@@ -11,7 +11,7 @@ import java.util.*;
      */
     public class Expander {
 
-        private static int tpqn = 16;
+        private static int tpqn = 24;
         public static FlattenedSequence expand(SequenceDto seqDto) {
 
             int num = seqDto.timeSignatureDto.numerator;

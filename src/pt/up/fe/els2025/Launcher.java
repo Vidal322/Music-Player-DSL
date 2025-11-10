@@ -17,7 +17,7 @@ public class Launcher {
         SequenceDto seqDto = sequence()
                 .bpm(96)
                 .timeSig(4, 4)
-                .key("G")          // one sharp in the image → G major
+                .key("G")
                 .baseOctave(4)
 
                 // ===== Right hand  =====
@@ -258,7 +258,7 @@ public class Launcher {
                 .chord("D","D+1").beats(0.5).add()
                 .note("E").beats(0.33).add()
                 .note("G").beats(0.33).add()
-                .note("E+1").beats(0.33).add()
+                .note("E+1").beats(0.34).add()
 
                 // m.15
                 // .measure()
