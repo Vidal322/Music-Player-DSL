@@ -11,8 +11,8 @@ public class Launcher {
 
     public static void main (String[] args) {
 
-        Path wish = Path.of("./src/pt/up/fe/els2025/sequences/objective.json");
-        SequenceDto seq = Parser.parse(wish);
+        /*Path wish = Path.of("./src/pt/up/fe/els2025/sequences/objective.json");
+        SequenceDto seq = Parser.parse(wish);*/
 
         SequenceDto seqDto = sequence()
                 .bpm(96)

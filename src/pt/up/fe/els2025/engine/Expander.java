@@ -51,7 +51,7 @@ import java.util.*;
             List<MeasureDto> expanded = expandMeasures(measures);
 
             Map<Integer, OpenNote> open = new HashMap<>();
-            double beatOffset = 8.0;
+            double beatOffset = 0.0;
 
             for (MeasureDto m : expanded) {
                 if (m.events == null) { beatOffset += beatsPerMeasure; continue; }
