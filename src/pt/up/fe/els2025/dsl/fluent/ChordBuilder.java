@@ -34,7 +34,16 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         this.velocity = TrackBuilder.clamp(vel, 1, 127);
         return this;
     }
-
+    /** Don't off note at the end of the measure */
+    public ChordBuilder tieToNext() {
+        this.tieToNext = true;
+        return this;
+    }
+    /** Dotted chords' beats increase by 50% */
+    public ChordBuilder dot() {
+        this.beats *= 1.5;
+        return this;
+    }
     /** Duration in beats. */
     @Override
     public ChordBuilder beats(double beats) {

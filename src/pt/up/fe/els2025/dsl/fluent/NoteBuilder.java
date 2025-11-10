@@ -34,8 +34,14 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
         this.velocity = TrackBuilder.clamp(vel, 1, 127);
         return this;
     }
+    /** Don't Off note at the end of the measure*/
     public NoteBuilder tie() {
         this.tieToNext = true;
+        return this;
+    }
+    /** Dotted note beats increases by 50% */
+    public NoteBuilder dot() {
+        this.beats *= 1.5;
         return this;
     }
 
