@@ -78,4 +78,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         }
         return t;
     }
+
+    public ChordBuilder for_(double beats) { return beats(beats); }
+
 }

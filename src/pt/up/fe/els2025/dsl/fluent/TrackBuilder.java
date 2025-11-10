@@ -3,6 +3,7 @@ package pt.up.fe.els2025.dsl.fluent;
 import pt.up.fe.els2025.semanticModel.dto.*;
 import pt.up.fe.els2025.utils.Utils;
 
+import javax.sound.midi.Track;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -155,6 +156,9 @@ public final class TrackBuilder {
     // Rests
     public RestBuilder rest() {
         return new RestBuilder(this);
+    }
+    public RestBuilder rest(double beats) {
+        return new RestBuilder(this).beats(beats);
     }
 
     /* ================= Finalization ================= */

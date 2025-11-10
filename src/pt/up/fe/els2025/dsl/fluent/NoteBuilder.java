@@ -78,4 +78,11 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
         }
         return t;
     }
+
+    /** Alias for beats()  */
+
+    public NoteBuilder for_(double beats) {
+        return beats(beats);
+    }
+    
 }
