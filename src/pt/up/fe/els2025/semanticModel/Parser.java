@@ -103,7 +103,7 @@ public final class Parser {
 
 
         if (t.has("notes")) {
-            track.measures = parseMeasures(t.getJSONArray("notes")); // TODO -> naming is scuffed
+            track.measures = parseMeasures(t.getJSONArray("notes"));
         }
 
 

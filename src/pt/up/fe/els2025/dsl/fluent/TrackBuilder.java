@@ -234,4 +234,27 @@ public final class TrackBuilder {
         currentMeasure.events.add(e);
     }
 
+    /* ================= Aliases ================= */
+
+    /**
+     * Play a single note.
+     */
+    public NoteBuilder play(String pitchSymbol) {
+        return note(pitchSymbol);
+    }
+
+    public NoteBuilder play(int pitch) {
+        return note(pitch);
+    }
+
+    /**
+     * Play a chord.
+     */
+    public ChordBuilder play(String... pitchSymbols) {
+        return chord(pitchSymbols);
+    }
+
+    public ChordBuilder play(int... pitches) {
+        return chord(pitches);
+    }
 }
