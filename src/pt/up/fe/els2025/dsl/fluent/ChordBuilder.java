@@ -1,87 +1,61 @@
 package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.semanticModel.dto.NoteEventDto;
+import pt.up.fe.els2025.utils.Utils;
 
-import static pt.up.fe.els2025.utils.Utils.noteToMidiPitch;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
-    private final TrackBuilder t;
+    private final MeasureBuilder m;
     private int[] pitches = new int[0];
     private int velocity = 100;
     private double beats = 1.0;
-    private Double startBeatOverride = null;
+    private Double startLocal = null;
     private boolean tieToNext = false;
 
-    ChordBuilder(TrackBuilder t) { this.t = t; }
+    ChordBuilder(MeasureBuilder m) { this.m = m; }
 
-    /** Set pitches as MIDI numbers (0–127). */
-    public ChordBuilder pitches(int... midiPitches) {
-        this.pitches = midiPitches;
-        return this;
-    }
-
-    /** Set pitches from symbolic notes (e.g., "C4","E4","G4"). */
+    public ChordBuilder pitches(int... midi) { this.pitches = midi; return this; }
     public ChordBuilder pitches(String... symbols) {
-        int[] midi = new int[symbols.length];
-        for (int i = 0; i < symbols.length; i++) {
-            midi[i] = noteToMidiPitch(symbols[i], t.pitchCtx.baseOctave(), t.pitchCtx.keySharps(), t.pitchCtx.keyFlats());
+        int[] pitches = new int[symbols.length];
+        for  (int i = 0; i < symbols.length; i++) {
+            int midi = Utils.noteToMidiPitch(symbols[i], m.pitchCtx);
+            pitches[i] = midi;
         }
-        return pitches(midi);
-    }
-
-    /** Apply the same velocity to all chord tones. */
-    public ChordBuilder velocity(int vel) {
-        this.velocity = TrackBuilder.clamp(vel, 1, 127);
+        this.pitches = pitches;
         return this;
     }
-    /** Don't off note at the end of the measure */
-    public ChordBuilder tieToNext() {
+    public ChordBuilder velocity(int vel) { this.velocity = TrackBuilder.clamp(vel,1,127); return this; }
+    @Override public ChordBuilder beats(double beats) { this.beats = beats; return this; }
+    public ChordBuilder dot() { this.beats *= 1.5; return this; }
+    public ChordBuilder tie() {
         this.tieToNext = true;
         return this;
     }
-    /** Dotted chords' beats increase by 50% */
-    public ChordBuilder dot() {
-        this.beats *= 1.5;
-        return this;
-    }
-    /** Duration in beats. */
-    @Override
-    public ChordBuilder beats(double beats) {
-        this.beats = beats;
-        return this;
-    }
+    @Override public ChordBuilder at(double startBeatInMeasure) { this.startLocal = startBeatInMeasure; return this; }
 
-    /** Absolute start position in beats (optional). */
     @Override
-    public ChordBuilder at(double startBeat) {
-        this.startBeatOverride = t.barStartBeat + startBeat;
-        return this;
-    }
+    public MeasureBuilder add() {
+        double start = (startLocal != null) ? startLocal : m.localCursor();
 
-    /** Emit NoteEventDtos (one per pitch) with identical start/length/velocity. */
-    @Override
-    public TrackBuilder add() {
-        double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
-
-        for (int p : pitches) {
-            NoteEventDto n = new NoteEventDto(
-                p,
+        List<Integer> ps = new ArrayList<>(pitches.length);
+        for (int p : pitches) ps.add(p);
+        NoteEventDto n = new NoteEventDto(
                 null,
-                this.velocity,
+                ps,
+                velocity,
                 start,
-                this.beats,
+                beats,
                 tieToNext
-            );
-
-            t.addNoteEvent(n);
-        }
-
-        if (startBeatOverride == null) {
-            t.advanceCursor(this.beats);
-        }
-        return t;
+        );
+        m.addEvent(n);
+        if (startLocal == null) m.advance(beats);
+        return m;
     }
 
+    // ======= Aliases ========
     public ChordBuilder for_(double beats) { return beats(beats); }
 
 }

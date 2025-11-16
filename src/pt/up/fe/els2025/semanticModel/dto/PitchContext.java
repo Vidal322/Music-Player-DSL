@@ -8,13 +8,33 @@ import java.util.Set;
  *
  *
  */
-public record PitchContext(
-        int baseOctave,
-        Set<String> keySharps,
-        Set<String> keyFlats
-) {
-    public PitchContext {
-        if (baseOctave < 0 || baseOctave > 9)
-            throw new IllegalArgumentException("Invalid baseOctave: " + baseOctave + " (must be 0–9)");
+public class PitchContext {
+    int baseOctave;
+    Set<String> keySharps;
+    Set<String> keyFlats;
+
+    public PitchContext(int octave, Set<String> keySharps, Set<String> keyFlats){
+        this.baseOctave = octave;
+        this.keySharps = keySharps;
+        this.keyFlats = keyFlats;
+    }
+
+    public void setKey(Set<String> keySharps, Set<String> keyFlats) {
+        this.keySharps = keySharps;
+        this.keyFlats = keyFlats;
+    }
+
+    public void setOctave(int baseOctave) {
+        this.baseOctave = baseOctave;
+    }
+
+    public int getBaseOctave() {
+        return baseOctave;
+    }
+    public Set<String> getKeySharps() {
+        return keySharps;
+    }
+    public Set<String> getKeyFlats() {
+        return keyFlats;
     }
 }

@@ -93,7 +93,7 @@ public final class Utils {
     }
 
     public static int noteToMidiPitch(String symbol, PitchContext context) {
-        return noteToMidiPitch(symbol, context.baseOctave(), context.keySharps(), context.keyFlats());
+        return noteToMidiPitch(symbol, context.getBaseOctave(), context.getKeySharps(), context.getKeyFlats());
     }
 }
 

@@ -3,45 +3,31 @@ package pt.up.fe.els2025.dsl.fluent;
 import pt.up.fe.els2025.semanticModel.dto.RestEventDto;
 
 public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
-    private final TrackBuilder t;
+    private final MeasureBuilder mb;
     private double beats = 1.0;
-    private Double startBeatOverride = null;
+    private Double startLocal = null;
 
-    RestBuilder(TrackBuilder t) {
-        this.t = t;
-    }
+    RestBuilder(MeasureBuilder mb) { this.mb = mb; }
 
-    @Override
-    public RestBuilder beats(double beats) {
-        this.beats = beats;
-        return this;
-    }
+    @Override public RestBuilder beats(double beats) { this.beats = beats; return this; }
+    public RestBuilder dot() { this.beats *= 1.5; return this; } // dotted rest
+
+    @Override public RestBuilder at(double startBeatInMeasure) { this.startLocal = startBeatInMeasure; return this; }
 
     @Override
-    public RestBuilder at(double startBeat) {
-        this.startBeatOverride = t.barStartBeat + startBeat;
-        return this;
-    }
-
-    @Override
-    public TrackBuilder add() {
-        double start = (startBeatOverride != null) ? startBeatOverride : t.currentBeat();
-
-        RestEventDto rest = new RestEventDto(
-            start,
-            this.beats
+    public MeasureBuilder add() {
+        double start = (startLocal != null) ? startLocal : mb.localCursor();
+        RestEventDto r = new RestEventDto(
+                start,
+                beats
         );
 
-        t.addRestEvent(rest);
-
-        if (startBeatOverride == null) {
-            t.advanceCursor(this.beats);
-        } else {
-            double end = startBeatOverride + beats;
-            if (end > t.currentBeat()) {
-                t.advanceCursor(end - t.currentBeat());
-            }
-        }
-        return t;
+        mb.addEvent(r);
+        if (startLocal == null) mb.advance(beats);
+        return mb;
     }
+
+    // =========== Aliases ============
+    public RestBuilder for_(double beats) { return beats(beats); }
+
 }

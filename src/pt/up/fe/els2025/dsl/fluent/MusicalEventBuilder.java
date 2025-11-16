@@ -7,6 +7,6 @@ public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> {
     /** Optional: set explicit start (beats from start of measure).*/
     T at(double startBeat);
 
-    /** Finalize the event and return to the track chain. */
-    TrackBuilder add();
+    /** Finalize the event and return to the measure chain. */
+    MeasureBuilder add();
 }

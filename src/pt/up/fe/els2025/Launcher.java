@@ -31,6 +31,7 @@ public class Launcher {
                 .rest().beats(1).add()
                 .note("F").beats(0.25).add()
                 .note("F").beats(0.25).add()
+                .endMeasure()
                 
                 // m.2
                 .measure()
@@ -40,6 +41,8 @@ public class Launcher {
                 .note("B").beats(1).add()
                 .note("E").beats(1).add()
                 .note("E").beats(0.5).tie().add()
+                .endMeasure()
+
                 // m.3
                 .measure()
                 .note("E").beats(0.5).add()
@@ -47,6 +50,7 @@ public class Launcher {
                 .note("G").beats(0.5).add()
                 .note("F").beats(1).add()
                 .rest().beats(1.5).add()
+                .endMeasure()
 
                 // m.4  (repeat)
                 .measure()
@@ -59,6 +63,7 @@ public class Launcher {
                 .note("A").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.5
                 .measure()
@@ -70,6 +75,7 @@ public class Launcher {
                 .note("A").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.6
                 .measure()
@@ -81,7 +87,8 @@ public class Launcher {
                 .note("B").beats(0.25).add()
                 .note("C").beats(0.5).add()
                 .note("B").beats(0.5).add()
-                
+                .endMeasure()
+
                 // m.7 (1)
                 .measure()
                 .note("B").beats(1).add()
@@ -89,6 +96,7 @@ public class Launcher {
                 .note("G").beats(1).add()
                 .note("F").beats(0.5).add()
                 .note("D").beats(1).add()
+                .endMeasure()
 
                 // m.4
                 .measure()
@@ -101,6 +109,7 @@ public class Launcher {
                 .note("A").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.5
                 .measure()
@@ -112,6 +121,7 @@ public class Launcher {
                 .note("A").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.6
                 .measure()
@@ -123,7 +133,8 @@ public class Launcher {
                 .note("B").beats(0.25).add()
                 .note("C").beats(0.5).add()
                 .note("B").beats(0.5).add()
-                
+                .endMeasure()
+
                 // m.8 (2)
                 .measure()
                 .rest().beats(1).add()
@@ -131,7 +142,8 @@ public class Launcher {
                 .note("G").beats(1).add()
                 .note("F").beats(0.5).add()
                 .note("A").beats(1).add()
-                
+                .endMeasure()
+
                 // m.9 (repeat)
                 .measure()
                 .rest().beats(0.5).add()
@@ -147,6 +159,7 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("G").beats(0.5).add()
                 .note("E").beats(0.5).add()
+                .endMeasure()
 
                 // m.10
                 .measure()
@@ -163,6 +176,7 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.11
                 .measure()
@@ -179,8 +193,10 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("G").beats(0.5).add()
                 .note("E").beats(0.5).add()
+                .endMeasure()
 
                 // m.12 (1)
+                .measure()
                 .chord("C", "E").beats(0.5).add()
                 .chord("C", "E").beats(0.5).add()
                 .chord("C", "E").beats(0.5).add()
@@ -188,7 +204,7 @@ public class Launcher {
                 .chord("D","F").beats(0.5).add()
                 .note("E").beats(0.5).add()
                 .note("D").beats(0.5).add()
-
+                .endMeasure()
                 // m.9
                 .measure()
                 .rest().beats(0.5).add()
@@ -204,6 +220,7 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("G").beats(0.5).add()
                 .note("E").beats(0.5).add()
+                .endMeasure()
 
                 // m.10
                 .measure()
@@ -220,6 +237,7 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("B").beats(0.5).add()
                 .note("A").beats(0.5).add()
+                .endMeasure()
 
                 // m.11
                 .measure()
@@ -236,6 +254,7 @@ public class Launcher {
                 .note("E").beats(0.25).add()
                 .note("G").beats(0.5).add()
                 .note("E").beats(0.5).add()
+                .endMeasure()
 
                 //z m.13 (2)
                 .measure()
@@ -246,6 +265,7 @@ public class Launcher {
                 .note("Bb").beats(0.5).add()
                 .note("A").beats(0.5).add()
                 .note("G").beats(0.5).add()
+                .endMeasure()
 
                 // m.14
                 .measure()
@@ -259,19 +279,21 @@ public class Launcher {
                 .note("E").beats(0.33).add()
                 .note("G").beats(0.33).add()
                 .note("E+1").beats(0.34).add()
+                .endMeasure()
 
                 // m.15
-                // .measure()
+                .measure()
                 .chord("B", "D+1", "A+1", "C+1").beats(1).add()
                 .chord("E","E+1").beats(0.5).add()
                 .chord("E","E+1").beats(1).add()
                 .chord("F","F+1").beats(1).add()
                 .chord("F","F+1").beats(0.25).add()
                 .chord("F","F+1").beats(0.25).add()
+                .endMeasure()
 
                 .measure()
                 .rest().beats(4).add()
-
+                .endMeasure()
                 .endTrack()
 
                 // ===== Left hand  =====
@@ -283,6 +305,7 @@ public class Launcher {
                 .chord("F-1", "A-1").beats(1).add()
                 .note("D-1").beats(0.5).add()
                 .chord("F-1", "A-1").beats(1).add()
+                .endMeasure()
 
                 // m.2
                 .measure()
@@ -291,6 +314,7 @@ public class Launcher {
                 .chord("E-1", "F-1").beats(1).add()
                 .note("C-1").beats(0.5).add()
                 .chord("E-1", "F-1").beats(1).add()
+                .endMeasure()
 
                 // m.3
                 .measure()
@@ -298,68 +322,81 @@ public class Launcher {
                 .chord("C-1", "E-1", "G-1").beats(1.5).add()
                 .chord("C-2", "C-3").beats(0.5).add()
                 .chord("D-2", "D-3").beats(0.5).add()
+                .endMeasure()
 
                 // m.4 (repeat)
                 .measure()
                 .chord("E-1", "E-2").beats(1.5).add()
                 .chord("E-1", "E-2").beats(1.5).add()
                 .chord("E-1", "E-2").beats(1).add()
+                .endMeasure()
 
                 // m.5
                 .measure()
                 .chord("D-1", "D-2").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1).add()
+                .endMeasure()
 
                 // m.6
                 .measure()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("C-1", "C-2").beats(1).add()
-                
+                .endMeasure()
+
                 // m-7 (1)
                 .measure()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1).add()
-                
+                .endMeasure()
+
                 // m-4
                 .measure()
                 .chord("E-1", "E-2").beats(1.5).add()
                 .chord("E-1", "E-2").beats(1.5).add()
                 .chord("E-1", "E-2").beats(1).add()
+                .endMeasure()
 
-                // m-5 
+                // m-5
                 .measure()
                 .chord("D-1", "D-2").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1).add()
+                .endMeasure()
 
                 // m-6
                 .measure()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .chord("C-1", "C-2").beats(1).add()
+                .endMeasure()
 
                 // m-8 (2)
+                .measure()
                 .chord("C-1", "C-2").beats(1.5).add()
                 .rest().beats(0.5).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-9 (repeat)
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-10
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-11
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-12 (1)
                 .measure()
@@ -367,21 +404,25 @@ public class Launcher {
                 .chord("C-1", "C-2").beats(0.75).add()
                 .chord("D-2", "D-3").beats(1.5).add()
                 .chord("D-1", "D-2").beats(1).add()
+                .endMeasure()
 
                 // m-9 (repeat)
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-10
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-11
                 .measure()
                 .chord("E-1", "E-2").beats(2).add()
                 .rest().beats(2).add()
+                .endMeasure()
 
                 // m-13 (2)
                 .measure()
@@ -389,6 +430,7 @@ public class Launcher {
                 .chord("C-1", "E-1", "G-1").beats(0.75).add()
                 .chord("D-1", "D-2").beats(1.5).add()
                 .chord("D-1", "F-1", "A-1").beats(1).add()
+                .endMeasure()
 
                 // m-14
                 .measure()
@@ -398,6 +440,7 @@ public class Launcher {
                 .chord("C-1", "C-2").beats(1).add()
                 .note("C-1").beats(0.5).add()
                 .chord("C-1", "E-1", "G-1").beats(1).add()
+                .endMeasure()
 
                 // m-15
                 .measure()
@@ -407,9 +450,11 @@ public class Launcher {
                 .chord("D-1", "D-2").beats(1).add()
                 .note("D-1").beats(0.5).add()
                 .chord("D-1", "F-1", "A-1").beats(1).add()
+                .endMeasure()
 
                 .measure()
                 .rest().beats(4).add()
+                .endMeasure()
 
                 .endTrack()
                 .build();
