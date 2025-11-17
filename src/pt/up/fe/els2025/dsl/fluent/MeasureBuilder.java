@@ -9,16 +9,39 @@ public final class MeasureBuilder {
     final TrackBuilder track;
     final MeasureDto out;
     final PitchContext pitchCtx;
-    final int velocity;
+    int velocity;
     // local position inside this measure
     double localCursor = 0.0;
 
     MeasureBuilder(TrackBuilder track) {
         this.track = track;
         this.out = new MeasureDto();
-        this.velocity = track.defaultVelocity;
+        this.velocity = track.velocity;
         this.pitchCtx = track.pitchCtx;
     }
+
+    // =============  Default Setters ===========
+
+    public MeasureBuilder velocity(int velocity) {
+        this.velocity = velocity;
+        return this;
+    }
+
+    public MeasureBuilder key(String key) {
+        if (!KeySignatureMap.KEY_SHARPS.containsKey(key) && !KeySignatureMap.KEY_FLATS.containsKey(key))
+            throw new IllegalArgumentException("Unknown key: " + key);
+        this.pitchCtx.setKey(
+                KeySignatureMap.KEY_SHARPS.get(key),
+                KeySignatureMap.KEY_FLATS.get(key)
+        );
+        return this;
+    }
+
+    public MeasureBuilder baseOctave(int baseOctave) {
+        this.pitchCtx.setOctave(baseOctave);
+        return this;
+    }
+
 
     /* ===== Event factories ===== */
 
@@ -38,6 +61,7 @@ public final class MeasureBuilder {
 
     public RestBuilder rest() { return new RestBuilder(this); }
     public RestBuilder rest(double beats) { return new RestBuilder(this).beats(beats); }
+
 
     /* ===== Internals used by event builders ===== */
 

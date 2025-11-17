@@ -1,11 +1,8 @@
 package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.semanticModel.dto.*;
-import pt.up.fe.els2025.utils.Utils;
 
-import javax.sound.midi.Track;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -19,7 +16,7 @@ public class TrackBuilder {
 
     double cursorBeat = 0.0;   // absolute
     double barStartBeat = 0.0; // absolute start of current bar
-    int defaultVelocity = 100;
+    int velocity = 100;
 
     final PitchContext pitchCtx;
     String instrumentName = "Piano";
@@ -48,7 +45,7 @@ public class TrackBuilder {
     }
 
     public TrackBuilder defaultVelocity(int vel) {
-        this.defaultVelocity = clamp(vel, 1, 127);
+        this.velocity = clamp(vel, 1, 127);
         return this;
     }
 
