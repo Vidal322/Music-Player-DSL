@@ -39,14 +39,13 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
         return this;
     }
     @Override public ChordBuilder at(double startBeatInMeasure) { this.startLocal = startBeatInMeasure; return this; }
-
-    @Override
-    public MeasureBuilder add() {
+    @Override public NoteEventDto build() {
         double start = (startLocal != null) ? startLocal : m.localCursor();
 
         List<Integer> ps = new ArrayList<>(pitches.length);
         for (int p : pitches) ps.add(p);
-        NoteEventDto n = new NoteEventDto(
+
+        return new NoteEventDto(
                 null,
                 ps,
                 velocity,
@@ -54,6 +53,10 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
                 beats,
                 tieToNext
         );
+    }
+    @Override
+    public MeasureBuilder add() {
+        NoteEventDto n = build();
         m.addEvent(n);
         if (startLocal == null) m.advance(beats);
         return m;

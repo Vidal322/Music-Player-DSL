@@ -1,6 +1,8 @@
 package pt.up.fe.els2025.dsl.fluent;
 
-public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> {
+import pt.up.fe.els2025.semanticModel.dto.EventDto;
+
+public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> extends Builder<EventDto> {
     /** Set duration in beats (quarters). */
     T beats(double beats);
 
@@ -9,4 +11,5 @@ public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> {
 
     /** Finalize the event and return to the measure chain. */
     MeasureBuilder add();
+
 }
