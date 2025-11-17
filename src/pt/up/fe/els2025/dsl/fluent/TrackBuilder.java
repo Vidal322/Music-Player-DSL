@@ -6,12 +6,15 @@ import pt.up.fe.els2025.utils.Utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TrackBuilder extends GroupBuilder<TrackBuilder> {
+public class TrackBuilder extends GroupBuilder<TrackBuilder>
+                          implements Builder<TrackDto> {
 
 
     final SequenceBuilder parent;
-    final TrackDto out = new TrackDto();
 
+    private int program;
+    private int channel;
+    private String instrumentName;
     final double beatsPerMeasure;
 
     double cursorBeat = 0.0;   // absolute
@@ -32,8 +35,9 @@ public class TrackBuilder extends GroupBuilder<TrackBuilder> {
     public TrackBuilder instrument(String name) {
         var info = InstrumentMap.INSTRUMENTS.get(name);
         if (info == null) throw new IllegalArgumentException("Unknown instrument: " + name);
-        this.out.channel = info.channel;
-        this.out.program = info.program;
+        this.instrumentName = name;
+        this.channel = info.channel;
+        this.program = info.program;
         return this;
     }
 
@@ -72,12 +76,22 @@ public class TrackBuilder extends GroupBuilder<TrackBuilder> {
         return new MeasureBuilder(this, this.pitchCtx, this.velocity);
     }
 
+    public TrackDto build() {
+        final TrackDto out = new TrackDto(
+                instrumentName,
+                channel,
+                program,
+                measures
+        );
+        return out;
+    }
+
     void addMeasure(MeasureDto m) {
         measures.add(m);
     }
 
     public SequenceBuilder endTrack() {
-        out.measures = measures;
+        TrackDto out = build();
         return parent.addTrack(out);
     }
 

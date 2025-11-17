@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public final class SequenceBuilder extends GroupBuilder<SequenceBuilder> {
+public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
+                                   implements Builder<SequenceDto> {
 
     private int ppq = 16;
     private int bpm = 120;
