@@ -4,42 +4,17 @@ import pt.up.fe.els2025.semanticModel.dto.*;
 
 import java.util.Comparator;
 
-public final class MeasureBuilder {
+public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>{
 
     private final TrackBuilder track;
     private final MeasureDto out;
-    private final PitchContext pitchCtx;
-    private int velocity;
     // local position inside this measure
     private double localCursor = 0.0;
 
     MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
+        super(pitchCtx, velocity);
         this.track = track;
         this.out = new MeasureDto();
-        this.velocity = velocity;
-        this.pitchCtx = pitchCtx;
-    }
-
-    // =============  Default Setters ===========
-
-    public MeasureBuilder velocity(int velocity) {
-        this.velocity = velocity;
-        return this;
-    }
-
-    public MeasureBuilder key(String key) {
-        if (!KeySignatureMap.KEY_SHARPS.containsKey(key) && !KeySignatureMap.KEY_FLATS.containsKey(key))
-            throw new IllegalArgumentException("Unknown key: " + key);
-        this.pitchCtx.setKey(
-                KeySignatureMap.KEY_SHARPS.get(key),
-                KeySignatureMap.KEY_FLATS.get(key)
-        );
-        return this;
-    }
-
-    public MeasureBuilder baseOctave(int baseOctave) {
-        this.pitchCtx.setOctave(baseOctave);
-        return this;
     }
 
 

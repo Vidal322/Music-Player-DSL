@@ -6,7 +6,7 @@ import pt.up.fe.els2025.utils.Utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TrackBuilder {
+public class TrackBuilder extends GroupBuilder<TrackBuilder> {
 
 
     final SequenceBuilder parent;
@@ -16,18 +16,15 @@ public class TrackBuilder {
 
     double cursorBeat = 0.0;   // absolute
     double barStartBeat = 0.0; // absolute start of current bar
-    private int velocity;
 
-    private final PitchContext pitchCtx;
 
     // collected measures
     final List<MeasureDto> measures = new ArrayList<>();
 
     TrackBuilder(SequenceBuilder parent, PitchContext pitchCtx, int velocity) {
+        super(pitchCtx, velocity);
         this.parent = parent;
         this.beatsPerMeasure = parent.beatsPerMeasure();
-        this.pitchCtx = pitchCtx;
-        this.velocity = velocity;
     }
 
     /* ========= configuration ========= */
