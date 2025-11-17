@@ -19,6 +19,9 @@ public final class SequenceBuilder {
     private final int defaultBaseOctave = 4;
     private final PitchContext pitchCtx;
 
+    private String defaultInstrumentName = "Piano";
+
+
     private int velocity = 100;
 
     private final List<TrackDto> tracks = new ArrayList<>();
@@ -66,12 +69,13 @@ public final class SequenceBuilder {
     /* ========================== Track Builders ========================== */
 
     public TrackBuilder track(String instrumentName) {
-        var info = InstrumentMap.INSTRUMENTS.get(instrumentName);
-        if (info == null)
-            throw new IllegalArgumentException("Unknown instrument: " + instrumentName +
-                    ". Valid instruments: " + InstrumentMap.INSTRUMENTS.keySet());
 
         return new TrackBuilder(this,pitchCtx, velocity).instrument(instrumentName);
+    }
+
+    public TrackBuilder track() {
+
+        return new TrackBuilder(this,pitchCtx, velocity).instrument(this.defaultInstrumentName);
     }
 
     SequenceBuilder addTrack(TrackDto t) {

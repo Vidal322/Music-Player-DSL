@@ -19,7 +19,6 @@ public class TrackBuilder {
     private int velocity;
 
     private final PitchContext pitchCtx;
-    private String instrumentName = "Piano";
 
     // collected measures
     final List<MeasureDto> measures = new ArrayList<>();
@@ -36,7 +35,6 @@ public class TrackBuilder {
     public TrackBuilder instrument(String name) {
         var info = InstrumentMap.INSTRUMENTS.get(name);
         if (info == null) throw new IllegalArgumentException("Unknown instrument: " + name);
-        this.instrumentName = name;
         this.out.channel = info.channel;
         this.out.program = info.program;
         return this;
