@@ -8,4 +8,16 @@ public class TrackDto {
     public int channel;
     public int program;
     public List<MeasureDto> measures = new ArrayList<>();
+
+    public TrackDto(String instrument, int channel, int program, List<MeasureDto> measures) {
+        this.instrument = instrument;
+        this.channel = channel;
+        this.program = program;
+        this.measures = measures;
+    }
+
+    public TrackDto() {
+
+    }
 }
+

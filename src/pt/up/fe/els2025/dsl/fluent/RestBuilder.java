@@ -15,14 +15,17 @@ public final class RestBuilder implements MusicalEventBuilder<RestBuilder> {
 
     @Override public RestBuilder at(double startBeatInMeasure) { this.startLocal = startBeatInMeasure; return this; }
 
-    @Override
-    public MeasureBuilder add() {
+    @Override public RestEventDto build() {
         double start = (startLocal != null) ? startLocal : m.localCursor();
-        RestEventDto r = new RestEventDto(
+        return new RestEventDto(
                 start,
                 beats
         );
+    }
 
+    @Override
+    public MeasureBuilder add() {
+        RestEventDto r = build();
         m.addEvent(r);
         if (startLocal == null) m.advance(beats);
         return m;

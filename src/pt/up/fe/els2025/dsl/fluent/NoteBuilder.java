@@ -36,10 +36,9 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
 
     @Override public NoteBuilder at(double startBeatInMeasure) { this.startLocal = startBeatInMeasure; return this; }
 
-    @Override
-    public MeasureBuilder add() {
+    @Override public NoteEventDto build() {
         double start = (startLocal != null) ? startLocal : m.localCursor();
-        NoteEventDto n = new NoteEventDto(
+        return new NoteEventDto(
                 pitch,
                 null,
                 velocity,
@@ -47,7 +46,12 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
                 beats,
                 tieToNext
         );
+    }
 
+    @Override
+    public MeasureBuilder add() {
+
+        NoteEventDto n = build();
         m.addEvent(n);
         if (startLocal == null) m.advance(beats); // advance only if not explicitly positioned
         return m;

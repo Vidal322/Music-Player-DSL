@@ -2,19 +2,20 @@ package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.semanticModel.dto.*;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 
-public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>{
+public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
+                                  implements Builder<MeasureDto> {
 
     private final TrackBuilder track;
-    private final MeasureDto out;
     // local position inside this measure
     private double localCursor = 0.0;
+    private ArrayList<EventDto> events = new ArrayList<>();
 
     MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
         super(pitchCtx, velocity);
         this.track = track;
-        this.out = new MeasureDto();
     }
 
 
@@ -41,7 +42,7 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>{
     /* ===== Internals used by event builders ===== */
 
     void addEvent(EventDto e) {
-        out.events.add(e);
+        this.events.add(e);
     }
 
     /** Advance both local and parent absolute cursors. */
@@ -61,14 +62,25 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>{
         return requestedLocalStart;
     }
 
-    /* ===== Close this measure and return to track ===== */
-
-    public TrackBuilder endMeasure() {
-        // Sort events
-        out.events.sort(Comparator
+    @Override
+    public MeasureDto build() {
+        this.events.sort(Comparator
                 .comparingDouble(EventDto::getStart)
                 .thenComparingInt(e -> (e instanceof NoteEventDto n) ? (n.pitch() != null ? n.pitch() : -1) : -1));
 
+        MeasureDto out = new MeasureDto(
+            new RepeatDto(),
+                this.events
+        );
+        return out;
+    }
+
+    /* ===== Close this measure and return to track ===== */
+
+
+    public TrackBuilder endMeasure() {
+        // Sort events
+        MeasureDto out = build();
         track.addMeasure(out);
         return track;
     }
