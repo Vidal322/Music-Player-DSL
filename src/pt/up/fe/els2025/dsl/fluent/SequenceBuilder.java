@@ -4,6 +4,7 @@ import pt.up.fe.els2025.semanticModel.dto.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public final class SequenceBuilder {
 
@@ -12,17 +13,21 @@ public final class SequenceBuilder {
     private int tsNum = 4, tsDen = 4;
 
     // sequence-level pitch context defaults
-    private String defaultKey = "C";
-    private int defaultBaseOctave = 4;
+    private final String defaultKey = "C";
+    private final int defaultBaseOctave = 4;
+
+    private final PitchContext pitchCtx;
 
     private final List<TrackDto> tracks = new ArrayList<>();
 
+    public SequenceBuilder() {
+        Set<String> keyFlats = KeySignatureMap.KEY_FLATS.get(defaultKey);
+        Set<String> keySharps = KeySignatureMap.KEY_SHARPS.get(defaultKey);
+        this.pitchCtx = new PitchContext(defaultBaseOctave, keySharps, keyFlats);
+    }
+
     /* ========================== Basic Configuration ========================== */
 
-    public SequenceBuilder ppq(int ticksPerQuarter) {
-        this.ppq = ticksPerQuarter;
-        return this;
-    }
 
     public SequenceBuilder bpm(int bpm) {
         this.bpm = bpm;
@@ -38,14 +43,15 @@ public final class SequenceBuilder {
     public SequenceBuilder key(String key) {
         if (!KeySignatureMap.KEY_SHARPS.containsKey(key) && !KeySignatureMap.KEY_FLATS.containsKey(key))
             throw new IllegalArgumentException("Unknown key: " + key);
-        this.defaultKey = key;
+        this.pitchCtx.setKey(
+                KeySignatureMap.KEY_SHARPS.get(key),
+                KeySignatureMap.KEY_FLATS.get(key)
+        );
         return this;
     }
 
     public SequenceBuilder baseOctave(int octave) {
-        if (octave < 0 || octave > 9)
-            throw new IllegalArgumentException("baseOctave must be 0..9");
-        this.defaultBaseOctave = octave;
+        this.pitchCtx.setOctave(octave);
         return this;
     }
 
@@ -57,14 +63,7 @@ public final class SequenceBuilder {
             throw new IllegalArgumentException("Unknown instrument: " + instrumentName +
                     ". Valid instruments: " + InstrumentMap.INSTRUMENTS.keySet());
 
-        return new TrackBuilder(
-                this,
-                info.channel,
-                defaultBaseOctave,
-                KeySignatureMap.KEY_SHARPS.get(defaultKey),
-                KeySignatureMap.KEY_FLATS.get(defaultKey),
-                defaultKey
-        ).instrument(instrumentName);
+        return new TrackBuilder(this,pitchCtx).instrument(instrumentName);
     }
 
     SequenceBuilder addTrack(TrackDto t) {

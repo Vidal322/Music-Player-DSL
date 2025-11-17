@@ -24,13 +24,10 @@ public class TrackBuilder {
     // collected measures
     final List<MeasureDto> measures = new ArrayList<>();
 
-    TrackBuilder(SequenceBuilder parent, int channel, int baseOctave,
-                 Set<String> keySharps, Set<String> keyFlats, String keyName) {
+    TrackBuilder(SequenceBuilder parent, PitchContext pitchCtx) {
         this.parent = parent;
-        this.out.channel = channel;
-        this.out.program = 0; // set via instrument()
         this.beatsPerMeasure = parent.beatsPerMeasure();
-        this.pitchCtx = new PitchContext(baseOctave, keySharps, keyFlats);
+        this.pitchCtx = pitchCtx;
     }
 
     /* ========= configuration ========= */
