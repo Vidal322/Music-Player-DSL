@@ -11,7 +11,7 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
     private final TrackBuilder track;
     // local position inside this measure
     private double localCursor = 0.0;
-    private ArrayList<EventDto> events = new ArrayList<>();
+    private final ArrayList<EventDto> events = new ArrayList<>();
 
     MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
         super(pitchCtx, velocity);
@@ -21,18 +21,18 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
 
     /* ===== Event factories ===== */
 
-    public NoteBuilder note(int midi) { return new NoteBuilder(this, pitchCtx).pitch(midi).velocity(this.velocity); }
+    public NoteBuilder note(int midi) { return new NoteBuilder(this, pitchCtx).pitch(midi); }
 
     public NoteBuilder note(String symbol) {
-        return new NoteBuilder(this, pitchCtx).pitch(symbol).velocity(this.velocity);
+        return new NoteBuilder(this, pitchCtx).pitch(symbol);
     }
 
     public ChordBuilder chord(int... pitches) {
-        return new ChordBuilder(this, pitchCtx).pitches(pitches).velocity(this.velocity);
+        return new ChordBuilder(this, pitchCtx).pitches(pitches);
     }
 
     public ChordBuilder chord(String... symbols) {
-        return new ChordBuilder(this, pitchCtx).pitches(symbols).velocity(this.velocity);
+        return new ChordBuilder(this, pitchCtx).pitches(symbols);
     }
 
     public RestBuilder rest() { return new RestBuilder(this); }

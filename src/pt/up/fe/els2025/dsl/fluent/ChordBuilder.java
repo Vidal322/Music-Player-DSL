@@ -19,6 +19,7 @@ public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     ChordBuilder(MeasureBuilder m, PitchContext pitchCtx) {
         this.m = m;
         this.pitchCtx = pitchCtx;
+        this.velocity = m.velocity;
     }
 
     public ChordBuilder pitches(int... midi) { this.pitches = midi; return this; }

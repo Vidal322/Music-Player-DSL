@@ -8,7 +8,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     private final MeasureBuilder m;
     private final PitchContext pitchCtx;
     private Integer pitch;
-    private Integer velocity = 100;
+    private Integer velocity;
     private double beats = 1.0;
     private Double startLocal = null; // local to measure
     private boolean tieToNext;
@@ -16,6 +16,7 @@ public final class NoteBuilder implements MusicalEventBuilder<NoteBuilder> {
     NoteBuilder(MeasureBuilder m, PitchContext pitchCtx) {
         this.m = m;
         this.pitchCtx = pitchCtx;
+        this.velocity = m.velocity;
     }
 
     public NoteBuilder pitch(int midi) { this.pitch = midi; return this; }
