@@ -12,4 +12,7 @@ public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> extends B
     /** Finalize the event and return to the measure chain. */
     MeasureBuilder add();
 
+    @Override
+    EventDto build();
+
 }
