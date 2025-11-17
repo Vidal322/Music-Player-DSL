@@ -1,10 +1,10 @@
 package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.semanticModel.dto.*;
+import pt.up.fe.els2025.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 public class TrackBuilder {
 
@@ -16,18 +16,19 @@ public class TrackBuilder {
 
     double cursorBeat = 0.0;   // absolute
     double barStartBeat = 0.0; // absolute start of current bar
-    int velocity = 100;
+    private int velocity;
 
-    final PitchContext pitchCtx;
-    String instrumentName = "Piano";
+    private final PitchContext pitchCtx;
+    private String instrumentName = "Piano";
 
     // collected measures
     final List<MeasureDto> measures = new ArrayList<>();
 
-    TrackBuilder(SequenceBuilder parent, PitchContext pitchCtx) {
+    TrackBuilder(SequenceBuilder parent, PitchContext pitchCtx, int velocity) {
         this.parent = parent;
         this.beatsPerMeasure = parent.beatsPerMeasure();
         this.pitchCtx = pitchCtx;
+        this.velocity = velocity;
     }
 
     /* ========= configuration ========= */
@@ -41,8 +42,8 @@ public class TrackBuilder {
         return this;
     }
 
-    public TrackBuilder defaultVelocity(int vel) {
-        this.velocity = clamp(vel, 1, 127);
+    public TrackBuilder velocity(int vel) {
+        this.velocity = Utils.clamp(vel, 1, 127);
         return this;
     }
 
@@ -73,7 +74,7 @@ public class TrackBuilder {
             advanceCursor(toNext);
         }
         barStartBeat = cursorBeat;  // we're on a bar line now
-        return new MeasureBuilder(this);
+        return new MeasureBuilder(this, this.pitchCtx, this.velocity);
     }
 
     void addMeasure(MeasureDto m) {
@@ -103,8 +104,5 @@ public class TrackBuilder {
         barStartBeat += beatsPerMeasure;
     }
 
-    static int clamp(int v, int lo, int hi) {
-        return Math.max(lo, Math.min(hi, v));
-    }
 }
 

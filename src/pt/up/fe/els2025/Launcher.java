@@ -1,10 +1,7 @@
 package pt.up.fe.els2025;
 
-import java.nio.file.Path;
-
 import static pt.up.fe.els2025.dsl.fluent.Music.sequence;
 import pt.up.fe.els2025.midi.MidiPlayer;
-import pt.up.fe.els2025.semanticModel.Parser;
 import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
 
 public class Launcher {
@@ -21,7 +18,7 @@ public class Launcher {
                 .baseOctave(4)
 
                 // ===== Right hand  =====
-                .track("Piano").defaultVelocity(80).baseOctave(4) // melody sits around 5th octave
+                .track("Piano").velocity(80).baseOctave(4) // melody sits around 5th octave
                 
                 // m.1
                 .measure()
@@ -297,7 +294,7 @@ public class Launcher {
                 .endTrack()
 
                 // ===== Left hand  =====
-                .track("Piano").defaultVelocity(80).baseOctave(4) // melody sits around 5th octave
+                .track("Piano").velocity(80).baseOctave(4) // melody sits around 5th octave
                 // m.1
                 .measure()
                 .chord("D-1", "D-2").beats(1).add()

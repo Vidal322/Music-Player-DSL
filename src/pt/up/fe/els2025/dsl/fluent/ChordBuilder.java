@@ -1,33 +1,37 @@
 package pt.up.fe.els2025.dsl.fluent;
 
 import pt.up.fe.els2025.semanticModel.dto.NoteEventDto;
+import pt.up.fe.els2025.semanticModel.dto.PitchContext;
 import pt.up.fe.els2025.utils.Utils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public final class ChordBuilder implements MusicalEventBuilder<ChordBuilder> {
     private final MeasureBuilder m;
+    private final PitchContext pitchCtx;
     private int[] pitches = new int[0];
-    private int velocity = 100;
+    private int velocity;
     private double beats = 1.0;
     private Double startLocal = null;
     private boolean tieToNext = false;
 
-    ChordBuilder(MeasureBuilder m) { this.m = m; }
+    ChordBuilder(MeasureBuilder m, PitchContext pitchCtx) {
+        this.m = m;
+        this.pitchCtx = pitchCtx;
+    }
 
     public ChordBuilder pitches(int... midi) { this.pitches = midi; return this; }
     public ChordBuilder pitches(String... symbols) {
         int[] pitches = new int[symbols.length];
         for  (int i = 0; i < symbols.length; i++) {
-            int midi = Utils.noteToMidiPitch(symbols[i], m.pitchCtx);
+            int midi = Utils.noteToMidiPitch(symbols[i], this.pitchCtx);
             pitches[i] = midi;
         }
         this.pitches = pitches;
         return this;
     }
-    public ChordBuilder velocity(int vel) { this.velocity = TrackBuilder.clamp(vel,1,127); return this; }
+    public ChordBuilder velocity(int vel) { this.velocity = Utils.clamp(vel,1,127); return this; }
     @Override public ChordBuilder beats(double beats) { this.beats = beats; return this; }
     public ChordBuilder dot() { this.beats *= 1.5; return this; }
     public ChordBuilder tie() {

@@ -6,18 +6,18 @@ import java.util.Comparator;
 
 public final class MeasureBuilder {
 
-    final TrackBuilder track;
-    final MeasureDto out;
-    final PitchContext pitchCtx;
-    int velocity;
+    private final TrackBuilder track;
+    private final MeasureDto out;
+    private final PitchContext pitchCtx;
+    private int velocity;
     // local position inside this measure
-    double localCursor = 0.0;
+    private double localCursor = 0.0;
 
-    MeasureBuilder(TrackBuilder track) {
+    MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
         this.track = track;
         this.out = new MeasureDto();
-        this.velocity = track.velocity;
-        this.pitchCtx = track.pitchCtx;
+        this.velocity = velocity;
+        this.pitchCtx = pitchCtx;
     }
 
     // =============  Default Setters ===========
@@ -45,18 +45,18 @@ public final class MeasureBuilder {
 
     /* ===== Event factories ===== */
 
-    public NoteBuilder note(int midi) { return new NoteBuilder(this).pitch(midi).velocity(this.velocity); }
+    public NoteBuilder note(int midi) { return new NoteBuilder(this, pitchCtx).pitch(midi).velocity(this.velocity); }
 
     public NoteBuilder note(String symbol) {
-        return new NoteBuilder(this).pitch(symbol).velocity(this.velocity);
+        return new NoteBuilder(this, pitchCtx).pitch(symbol).velocity(this.velocity);
     }
 
     public ChordBuilder chord(int... pitches) {
-        return new ChordBuilder(this).pitches(pitches).velocity(this.velocity);
+        return new ChordBuilder(this, pitchCtx).pitches(pitches).velocity(this.velocity);
     }
 
     public ChordBuilder chord(String... symbols) {
-        return new ChordBuilder(this).pitches(symbols).velocity(this.velocity);
+        return new ChordBuilder(this, pitchCtx).pitches(symbols).velocity(this.velocity);
     }
 
     public RestBuilder rest() { return new RestBuilder(this); }

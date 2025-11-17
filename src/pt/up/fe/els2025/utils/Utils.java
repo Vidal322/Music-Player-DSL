@@ -95,5 +95,9 @@ public final class Utils {
     public static int noteToMidiPitch(String symbol, PitchContext context) {
         return noteToMidiPitch(symbol, context.getBaseOctave(), context.getKeySharps(), context.getKeyFlats());
     }
+
+    public static int clamp(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
 }
 
