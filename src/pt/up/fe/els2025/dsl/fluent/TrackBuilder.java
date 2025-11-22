@@ -6,7 +6,7 @@ import pt.up.fe.els2025.utils.Utils;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TrackBuilder extends GroupBuilder<TrackBuilder>
+public class TrackBuilder extends AbstractGroupBuilder<TrackBuilder>
                           implements Builder<TrackDto> {
 
 

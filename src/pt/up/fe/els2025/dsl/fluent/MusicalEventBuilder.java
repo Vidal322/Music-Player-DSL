@@ -6,6 +6,13 @@ public interface MusicalEventBuilder<T extends MusicalEventBuilder<T>> extends B
     /** Set duration in beats (quarters). */
     T beats(double beats);
 
+    /** Set duration in beats following an enum */
+    T beats(String symbol);
+
+    T for_(double beats);
+
+    T for_(String symbol);
+
     /** Optional: set explicit start (beats from start of measure).*/
     T at(double startBeat);
 

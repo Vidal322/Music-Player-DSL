@@ -5,12 +5,12 @@ import pt.up.fe.els2025.semanticModel.dto.PitchContext;
 
 import java.util.Set;
 
-abstract class GroupBuilder<B extends GroupBuilder<B>> {
+abstract class AbstractGroupBuilder<B extends AbstractGroupBuilder<B>> {
 
     protected final PitchContext pitchCtx;
     protected int velocity;
 
-    protected GroupBuilder(PitchContext pitchCtx, int velocity) {
+    protected AbstractGroupBuilder(PitchContext pitchCtx, int velocity) {
         this.pitchCtx = pitchCtx;
         this.velocity = velocity;
     }

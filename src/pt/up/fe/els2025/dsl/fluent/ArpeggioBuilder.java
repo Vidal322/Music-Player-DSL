@@ -7,20 +7,16 @@ import pt.up.fe.els2025.semanticModel.dto.NoteEventDto;
 import pt.up.fe.els2025.semanticModel.dto.PitchContext;
 import pt.up.fe.els2025.utils.Utils;
 
-public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilder> {
+public final class ArpeggioBuilder extends AbstractEventBuilder<ArpeggioBuilder> {
 
-    private final MeasureBuilder m;
-    private final PitchContext pitchCtx;
+
     private int[] pitches = new int[0];
     private int velocity;
-    private double beats = 1.0;
-    private Double startLocal = null;
-    private boolean tieToNext = false;
+    private final boolean tieToNext = false;
     private double gap = 0.1;
 
     ArpeggioBuilder(MeasureBuilder m, PitchContext pitchCtx) {
-        this.m = m;
-        this.pitchCtx = pitchCtx;
+        super(m, pitchCtx);
         this.velocity = m.velocity;
     }
 
@@ -32,6 +28,7 @@ public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilde
     public ArpeggioBuilder pitches(String... symbols) {
         int[] pitches = new int[symbols.length];
         for (int i = 0; i < symbols.length; i++) {
+            assert this.pitchCtx != null;
             int midi = Utils.noteToMidiPitch(symbols[i], this.pitchCtx);
             pitches[i] = midi;
         }
@@ -44,54 +41,6 @@ public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilde
         return this;
     }
 
-    @Override
-    public ArpeggioBuilder beats(double beats) {
-        this.beats = beats;
-        return this;
-    }
-
-    public ArpeggioBuilder beats(String symbol) {
-        if (symbol == null) {
-            return this;
-        }
-        String s = symbol.toLowerCase(java.util.Locale.ROOT).trim();
-        s = s.replaceAll("[_\\s]+", "-"); // normalize spaces/underscores to hyphen
-
-        double base;
-        switch (s) {
-            case "whole", "w", "semibreve", "whole-note" ->
-                base = 4.0;
-            case "half", "h", "minim", "half-note" ->
-                base = 2.0;
-            case "quarter", "q", "crotchet", "quarter-note" ->
-                base = 1.0;
-            case "eighth", "e", "quaver", "eighth-note" ->
-                base = 0.5;
-            case "sixteenth", "16th", "sixteenth-note", "semiquaver" ->
-                base = 0.25;
-            case "thirty-second", "32nd", "thirtysecond", "thirty-second-note" ->
-                base = 0.125;
-            default -> {
-                // try parsing a numeric string (e.g., "0.5", "1.5")
-                try {
-                    base = Double.parseDouble(symbol);
-                } catch (NumberFormatException ex) {
-                    // fallback: leave beats unchanged
-                    return this;
-                }
-            }
-        }
-
-        this.beats = base;
-        return this;
-    }
-
-    @Override
-    public ArpeggioBuilder at(double startBeatInMeasure) {
-        this.startLocal = startBeatInMeasure;
-        return this;
-    }
-
     public ArpeggioBuilder gap(double gapInBeats) {
         this.gap = gapInBeats;
         return this;
@@ -99,7 +48,7 @@ public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilde
 
     @Override
     public NoteEventDto build() {
-        double start = (startLocal != null) ? startLocal : m.localCursor();
+        double start = (startLocal != null) ? startLocal : measure.localCursor();
 
         List<Integer> ps = new ArrayList<>();
         if (pitches.length > 0) {
@@ -118,7 +67,7 @@ public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilde
 
     @Override
     public MeasureBuilder add() {
-        double currentStart = (startLocal != null) ? startLocal : m.localCursor();
+        double currentStart = (startLocal != null) ? startLocal : measure.localCursor();
 
         for (int i = 0; i < pitches.length; i++) {
             List<Integer> ps = new ArrayList<>();
@@ -144,17 +93,14 @@ public final class ArpeggioBuilder implements MusicalEventBuilder<ArpeggioBuilde
                     tieToNext
             );
 
-            m.addEvent(n);
+            measure.addEvent(n);
         }
 
         if (startLocal == null) {
-            m.advance(beats);
+            measure.advance(beats);
         }
-        return m;
+        return measure;
     }
 
-    // ======= Aliases ========
-    public ArpeggioBuilder for_(double beats) {
-        return beats(beats);
-    }
+
 }

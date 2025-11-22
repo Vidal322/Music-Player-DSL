@@ -9,7 +9,7 @@ import pt.up.fe.els2025.semanticModel.dto.NoteEventDto;
 import pt.up.fe.els2025.semanticModel.dto.PitchContext;
 import pt.up.fe.els2025.semanticModel.dto.RepeatDto;
 
-public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
+public final class MeasureBuilder extends AbstractGroupBuilder<MeasureBuilder>
         implements Builder<MeasureDto> {
 
     private final TrackBuilder track;

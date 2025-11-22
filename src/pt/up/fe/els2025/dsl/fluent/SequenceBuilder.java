@@ -8,7 +8,7 @@ import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
 import pt.up.fe.els2025.semanticModel.dto.TimeSignatureDto;
 import pt.up.fe.els2025.semanticModel.dto.TrackDto;
 
-public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
+public final class SequenceBuilder extends AbstractGroupBuilder<SequenceBuilder>
         implements Builder<SequenceDto> {
 
     private int ppq = 16;
