@@ -99,7 +99,7 @@ public final class Validator {
                 r.warn(tPath + ": has no measures");
                 continue;
             }
-
+            validateRepeats(r, t, tPath);
             validateMeasures(r, t, tPath, beatsPerMeasure);
         }
 
@@ -203,6 +203,114 @@ public final class Validator {
             String pitches = tiePendingOffByPitch.keySet().stream().sorted()
                     .map(Object::toString).collect(Collectors.joining(", "));
             r.warn(tPath + ": tieToNext left open at end of track for pitches: " + pitches);
+        }
+    }
+
+
+    private static void validateRepeats(Validator.Result r, TrackDto t, String tPath) {
+
+        List<MeasureDto> ms = t.measures;
+        if (ms == null || ms.isEmpty()) return;
+
+        boolean inRepeat = false;          // repeat is open
+        boolean seenEnd = false;           // is the repeat closed
+
+        int openRepeatStartIndex = -1;     // index of current repeatStart
+        int repeatTimes = 2;               // default times, overridden by repeatEnd.times if > 0
+        Set<Integer> endings = new HashSet<>(); // all distinct endings (1,2,...) seen for this repeat
+
+        for (int i = 0; i < ms.size(); i++) {
+            MeasureDto m = ms.get(i);
+            String mPath = tPath + ".measure[" + i + "]";
+
+            boolean hasRepeat  = (m.repeat != null);
+            boolean isStart    = hasRepeat && m.repeat.start;
+            boolean isEnd      = hasRepeat && m.repeat.end;
+            boolean hasEnding  = (m.ending > 0);
+
+            // ---------------- repeatEnd checks ----------------
+            if (isEnd) {
+                if (!inRepeat) {
+                    // end without start
+                    r.err(mPath + ": repeatEnd appears but no repeatStart is open");
+                } else {
+                    seenEnd = true;
+                    if (m.repeat.times <= 1) {
+                        r.err(mPath + ": repeatBlock must repeat at least twice");
+                    }
+                    else {
+                        repeatTimes = m.repeat.times;
+                    }
+                }
+            }
+
+            // ---------------- ending checks ----------------
+            if (hasEnding) {
+                if (!inRepeat) {
+                    r.err(mPath + ": ending " + m.ending + " appears but we are not inside any repeat");
+                } else if (!seenEnd) {
+                    r.err(mPath + ": ending " + m.ending + " appears before the repeatEnd of its repeat");
+                } else {
+                    endings.add(m.ending);
+                }
+            }
+
+            // ---------------- repeatStart checks ----------------
+            if (isStart) {
+
+                // If we were already in a repeat, opening another one is only allowed
+                // if the previous repeat was fully closed *and* its endings are coherent.
+                if (inRepeat) {
+                    // Previous repeat never closed
+                    if (!seenEnd) {
+                        r.err(mPath + ": repeatStart appears, but previous repeat starting at measure " +
+                                openRepeatStartIndex + " has no repeatEnd");
+                    } else {
+                        // Previous repeat had an end: check endings vs times
+                        checkEndings(r, tPath, openRepeatStartIndex, repeatTimes, endings);
+
+                        // If a repeatStart appears before the first ending 1 it should show error
+                        if (!endings.contains(1) && repeatTimes > 1) {
+                            r.err(mPath + ": repeatStart appears before an ending 1 of the previous repeat " +
+                                    "(previous repeat starting at measure " + openRepeatStartIndex + ")");
+                        }
+                    }
+                }
+
+                // Start new repeat context
+                inRepeat = true;
+                seenEnd = false;
+                openRepeatStartIndex = i;
+                endings.clear();
+                repeatTimes = (m.repeat.times > 0) ? m.repeat.times : 2;
+            }
+        }
+
+        // ---------------- end-of-track consistency check ----------------
+        if (inRepeat) {
+            if (!seenEnd) {
+                r.err(tPath + ": repeatStart at measure " + openRepeatStartIndex +
+                        " has no matching repeatEnd");
+            } else {
+                // Check that times == number of endings
+                checkEndings(r, tPath, openRepeatStartIndex, repeatTimes, endings);
+            }
+        }
+    }
+
+    private static void checkEndings(Result r, String tPath, int openRepeatStartIndex, int repeatTimes, Set<Integer> endings) {
+        if (!endings.isEmpty()) {
+            if (endings.size() != repeatTimes) {
+                r.err(tPath + ": repeat from measure " + openRepeatStartIndex +
+                        " has times=" + repeatTimes + " but found " +
+                        endings.size() + " distinct endings " + endings);
+            }
+        } else {
+            // No endings but multiple times specified
+            if (repeatTimes > 1) {
+                r.warn(tPath + ": repeat from measure " + openRepeatStartIndex +
+                        " has times=" + repeatTimes + " but no endings were defined");
+            }
         }
     }
 

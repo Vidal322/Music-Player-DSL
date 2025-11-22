@@ -126,7 +126,7 @@ public class Sequences {
                 .note("A").beats(0.5).staccato().add()
                 .endMeasure()
                 // m.11
-                .measure()
+                .measure().repeatEnd(2)
                 .rest().beats(0.5).add()
                 .note("E").beats(0.25).staccato().add()
                 .note("E").beats(0.25).staccato().add()
