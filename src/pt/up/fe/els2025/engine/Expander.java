@@ -100,9 +100,77 @@ import java.util.*;
          */
         private static List<MeasureDto> expandMeasures(List<MeasureDto> measures) {
 
-            //TODO -> CP3
-            return measures;
+            List<MeasureDto> out = new ArrayList<>();
+
+            int i = 0;
+            while (i < measures.size()) {
+
+                MeasureDto m = measures.get(i);
+
+                // Not inside a repeat
+                if (!m.repeat.start) {
+                    out.add(m);
+                    i++;
+                    continue;
+                }
+
+
+                int repeatStart = i;
+                int repeatEnd = -1;
+                int times = 2;
+
+                int j = i + 1;
+                while (j < measures.size()) {
+                    MeasureDto mj = measures.get(j);
+                    if (mj.repeat.end) {
+                        repeatEnd = j;
+                        if (mj.repeat.times > 0) {
+                            times = mj.repeat.times;
+                        }
+                        break;
+                    }
+                    j++;
+                }
+
+                if (repeatEnd == -1) {
+                    throw new IllegalStateException("Repeat start without a matching repeat end.");
+                }
+
+                List<MeasureDto> block = measures.subList(repeatStart, repeatEnd + 1);
+
+                int k = repeatEnd + 1;
+                List<MeasureDto> endings = new ArrayList<>();
+                while (k < measures.size()) {
+                    MeasureDto em = measures.get(k);
+                    if (em.ending <= 0) {
+                        break;
+                    }
+                    endings.add(em);
+                    k++;
+                }
+
+                // ------------------------
+                // Expansion pass by pass
+                // ------------------------
+                for (int pass = 1; pass <= times; pass++) {
+
+                    out.addAll(block);
+
+                    // Endings: only measures whose ending == current pass
+                    for (MeasureDto em : endings) {
+                        if (em.ending == pass) {
+                            out.add(em);
+                        }
+                    }
+                }
+
+                // Continue AFTER the repeat and its endings
+                i = k;
+            }
+
+            return out;
         }
+
 
         /* ================== Helpers ================== */
 

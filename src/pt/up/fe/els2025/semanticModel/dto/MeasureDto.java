@@ -6,9 +6,11 @@ import java.util.List;
 public class MeasureDto {
     public RepeatDto repeat;
     public List<EventDto> events = new ArrayList<>();
+    public int ending = 0;
 
-    public MeasureDto(RepeatDto repeat, ArrayList<EventDto> events) {
+    public MeasureDto(RepeatDto repeat, Integer ending, ArrayList<EventDto> events) {
         this.repeat = repeat;
+        this.ending = ending;
         this.events = events;
     }
 
