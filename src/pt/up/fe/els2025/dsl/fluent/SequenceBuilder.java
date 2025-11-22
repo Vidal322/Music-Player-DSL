@@ -1,15 +1,15 @@
 package pt.up.fe.els2025.dsl.fluent;
 
-import pt.up.fe.els2025.semanticModel.dto.*;
-import pt.up.fe.els2025.utils.Utils;
-
-import javax.sound.midi.Sequence;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+
+import pt.up.fe.els2025.semanticModel.dto.PitchContext;
+import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
+import pt.up.fe.els2025.semanticModel.dto.TimeSignatureDto;
+import pt.up.fe.els2025.semanticModel.dto.TrackDto;
 
 public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
-                                   implements Builder<SequenceDto> {
+        implements Builder<SequenceDto> {
 
     private int ppq = 16;
     private int bpm = 120;
@@ -17,15 +17,13 @@ public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
 
     private String defaultInstrumentName = "Piano";
 
-
-
     private final List<TrackDto> tracks = new ArrayList<>();
 
     public SequenceBuilder(PitchContext pitchCtx, int velocity) {
         super(pitchCtx, velocity);
     }
-    /* ========================== Basic Configuration ========================== */
 
+    /* ========================== Basic Configuration ========================== */
 
     public SequenceBuilder bpm(int bpm) {
         this.bpm = bpm;
@@ -40,15 +38,14 @@ public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
 
 
     /* ========================== Track Builders ========================== */
-
     public TrackBuilder track(String instrumentName) {
 
-        return new TrackBuilder(this,pitchCtx, velocity).instrument(instrumentName);
+        return new TrackBuilder(this, pitchCtx, velocity).instrument(instrumentName);
     }
 
     public TrackBuilder track() {
 
-        return new TrackBuilder(this,pitchCtx, velocity).instrument(this.defaultInstrumentName);
+        return new TrackBuilder(this, pitchCtx, velocity).instrument(this.defaultInstrumentName);
     }
 
     SequenceBuilder addTrack(TrackDto t) {
@@ -57,7 +54,6 @@ public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
     }
 
     /* ========================== Build DTO ========================== */
-
     public SequenceDto build() {
         SequenceDto dto = new SequenceDto();
         dto.bpm = bpm;
@@ -67,7 +63,6 @@ public final class SequenceBuilder extends GroupBuilder<SequenceBuilder>
     }
 
     /* ========================== Timing helpers for TrackBuilder ========================== */
-
     double ticksPerBeat() {
         return ppq * (4.0 / tsDen);
     }
