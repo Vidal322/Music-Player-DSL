@@ -16,6 +16,8 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
     // local position inside this measure
     private double localCursor = 0.0;
     private final ArrayList<EventDto> events = new ArrayList<>();
+    private RepeatDto repeat = new RepeatDto();
+    private int ending = 0;
 
     MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
         super(pitchCtx, velocity);
@@ -64,6 +66,30 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
         return new RestBuilder(this).beats(beats);
     }
 
+    /* ==== Repetitions ===== */
+    public MeasureBuilder ending(int n) {
+        this.ending = n;
+        return this;
+    }
+
+    public MeasureBuilder firstEnding() {
+        return ending(1);
+    }
+
+    public MeasureBuilder secondEnding() {
+        return ending(2);
+    }
+
+    public MeasureBuilder repeatStart() {
+        this.repeat.start = true;
+        return this;
+    }
+
+    public MeasureBuilder repeatEnd(int times) {
+        this.repeat.end = true;
+        this.repeat.times = times;
+        return this;
+    }
 
     /* ===== Internals used by event builders ===== */
     void addEvent(EventDto e) {
@@ -100,7 +126,8 @@ public final class MeasureBuilder extends GroupBuilder<MeasureBuilder>
                 .thenComparingInt(e -> (e instanceof NoteEventDto n) ? (n.pitch() != null ? n.pitch() : -1) : -1));
 
         MeasureDto out = new MeasureDto(
-                new RepeatDto(),
+                this.repeat,
+                this.ending,
                 this.events
         );
         return out;
