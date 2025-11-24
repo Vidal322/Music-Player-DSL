@@ -95,6 +95,10 @@ public class TrackBuilder extends AbstractGroupBuilder<TrackBuilder>
         return parent.addTrack(out);
     }
 
+    public TrackBuilder track(String instrumentName) {
+        return endTrack().track(instrumentName);
+    }
+
     /* ========= timing helpers used by MeasureBuilder ========= */
 
     void advanceCursor(double beats) {

@@ -16,7 +16,7 @@ public final class MeasureBuilder extends AbstractGroupBuilder<MeasureBuilder>
     // local position inside this measure
     private double localCursor = 0.0;
     private final ArrayList<EventDto> events = new ArrayList<>();
-    private RepeatDto repeat = new RepeatDto();
+    private final RepeatDto repeat = new RepeatDto();
     private int ending = 0;
 
     MeasureBuilder(TrackBuilder track, PitchContext pitchCtx, int velocity) {
@@ -139,6 +139,10 @@ public final class MeasureBuilder extends AbstractGroupBuilder<MeasureBuilder>
         MeasureDto out = build();
         track.addMeasure(out);
         return track;
+    }
+
+    public MeasureBuilder measure() {
+        return endMeasure().measure();
     }
 
     /* ===== Aliases ===== */
