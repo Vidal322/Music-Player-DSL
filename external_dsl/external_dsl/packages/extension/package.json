@@ -1,8 +1,8 @@
 {
-    "name": "vscode-langiumPlugin",
+    "name": "vscode-external_dsl",
     "description": "The extension specific package",
     "version": "0.0.1",
-    "displayName": "langiumPlugin",
+    "displayName": "external_dsl",
     "type": "module",
     "engines": {
         "vscode": "^1.67.0"

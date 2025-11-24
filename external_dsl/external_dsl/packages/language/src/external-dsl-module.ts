@@ -24,9 +24,9 @@ export type ExternalDslServices = LangiumServices & ExternalDslAddedServices
  * selected services, while the custom services must be fully specified.
  */
 export const ExternalDslModule: Module<ExternalDslServices, PartialLangiumServices & ExternalDslAddedServices> = {
-    //validation: {
-        //ExternalDslValidator: () => new ExternalDslValidator()
-    //}
+    /*validation: {
+        ExternalDslValidator: () => new ExternalDslValidator()
+    }*/
 };
 
 /**
