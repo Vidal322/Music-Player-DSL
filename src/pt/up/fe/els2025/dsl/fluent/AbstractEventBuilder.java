@@ -3,6 +3,7 @@ package pt.up.fe.els2025.dsl.fluent;
 import pt.up.fe.els2025.dsl.fluent.MusicalEventBuilder;
 import pt.up.fe.els2025.semanticModel.dto.EventDto;
 import pt.up.fe.els2025.semanticModel.dto.PitchContext;
+import pt.up.fe.els2025.semanticModel.dto.SequenceDto;
 
 public abstract class AbstractEventBuilder<T extends AbstractEventBuilder<T>>
         implements MusicalEventBuilder<T> {
@@ -98,4 +99,60 @@ public abstract class AbstractEventBuilder<T extends AbstractEventBuilder<T>>
     // Concrete builders override this:
     @Override
     public abstract EventDto build();
+
+
+    public NoteBuilder note(int midi) {
+        return add().note(midi);
+    }
+
+    public NoteBuilder note(String symbol) {
+        return add().note(symbol);
+    }
+
+    public ChordBuilder chord(int... pitches) {return add().chord(pitches);}
+
+    public ChordBuilder chord(String... symbols) {return add().chord(symbols);}
+
+    public TripletBuilder triplet(int... pitches) {
+        return add().triplet(pitches);
+    }
+
+    public TripletBuilder triplet(String... symbols) {
+        return add().triplet(symbols);
+    }
+
+    public ArpeggioBuilder arpeggio(int... pitches) {
+        return add().arpeggio(pitches);
+    }
+
+    public ArpeggioBuilder arpeggio(String... symbols) {
+        return add().arpeggio(symbols);
+    }
+
+    public RestBuilder rest() {
+        return add().rest();
+    }
+
+    public RestBuilder rest(double beats) { return add().rest(beats); }
+
+    public TrackBuilder endMeasure() {
+        return add().endMeasure();
+    }
+    public MeasureBuilder measure() {
+        return endMeasure().measure();
+    }
+    public SequenceBuilder endTrack() {
+        return endMeasure().endTrack();
+    }
+    public TrackBuilder track(String instrumentName) {
+        return endTrack().track(instrumentName);
+    }
+    public TrackBuilder track() {
+        return endTrack().track();
+    }
+    public SequenceDto buildSequence() {
+        return endTrack().build();
+    }
+
+
 }
