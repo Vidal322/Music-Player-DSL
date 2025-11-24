@@ -1,0 +1,16 @@
+{
+    "projectName": "ExternalDsl",
+    "languages": [
+        {
+            "id": "external-dsl",
+            "grammar": "src/external-dsl.langium",
+            "fileExtensions": [
+                "play"
+            ],
+            "textMate": {
+                "out": "syntaxes/external-dsl.tmLanguage.json"
+            }
+        }
+    ],
+    "out": "src/generated"
+}
