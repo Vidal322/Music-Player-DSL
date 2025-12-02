@@ -12,16 +12,22 @@ Track:
         Measures+=Measure+;
 
 Measure:
-    Events+=Event* '|';
+    RepetitionStart=':'? RepetitionEnding=Ending? Events+=Event+ RepetitionEnd=RepetitionEnd? '|';
+
+RepetitionEnd:
+    ':'repeatTimes=INT?;
+
+Ending:
+    '-'endNumber=INT'-';
 
 Event:
-    Note | Rest;
+    event=(Note | Rest) duration=(FRACTION|INT)?;
 
 Note:
-    pitch=NOTE duration=DURATION;
+    note=NOTE;
 
 Rest:
-    'R' duration=DURATION;
+    rest='R';
 
 // -------- Music Options --------   
 SequenceOptions:
@@ -29,13 +35,15 @@ SequenceOptions:
     (bpm=Bpm)?
     (timeSignature=TimeSignature)?;
 
-TrackOptions:
-    'options' 
-    (instrument=Instrument)?
-    (defaultKeySignature=KeySignature)?
-    (defaultVelocity=Velocity)?
-    (defaultNoteDuration=DefaultNoteDuration)?
-    (defaultOctave=DefaultOctave)?;
+TrackOptions: // TODO ensure just one assignment per option in validator
+    'options'
+    (
+        instrument=Instrument |
+        defaultKeySignature=KeySignature |
+        defaultVelocity=Velocity |
+        defaultNoteDuration=DefaultNoteDuration |
+        defaultOctave=DefaultOctave 
+    )*;
 
 // -------- Simple Options --------
 Instrument:
@@ -45,7 +53,7 @@ Bpm:
     'bpm' value=INT;
 
 TimeSignature:
-    'time' numerator=INT '/' denominator=INT;
+    'time' fraction=FRACTION;
 
 KeySignature:
     'key' name=ID;
@@ -61,11 +69,11 @@ DefaultOctave:
 
 // -------- Terminals --------
 hidden terminal WS: /\s+/;
+terminal NOTE: /=?[A-G](?:#|b)?[+\-]?\d*/;
 terminal ID: /[_a-zA-Z][\w_]*/;
+terminal FRACTION: /[1-9]+\/[1-9]+/;
 terminal INT returns number: /[0-9]+/;
 terminal STRING: /"(\\.|[^"\\])*"|'(\\.|[^'\\])*'/;
-terminal NOTE: /[A-G](#|b)?[0-8]/; // TODO same regex as in code
-terminal DURATION: /whole|half|quarter|eighth|sixteenth/; // TODO words & fractions
 
 hidden terminal ML_COMMENT: /\/\*[\s\S]*?\*\//;
 hidden terminal SL_COMMENT: /\/\/[^\n\r]*/;
