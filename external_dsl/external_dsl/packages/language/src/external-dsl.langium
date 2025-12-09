@@ -32,8 +32,10 @@ Rest:
 // -------- Music Options --------   
 SequenceOptions:
     'options' 
-    (bpm=Bpm)?
-    (timeSignature=TimeSignature)?;
+    (
+        bpm=Bpm |
+        timeSignature=TimeSignature
+    )*;
 
 TrackOptions: // TODO ensure just one assignment per option in validator
     'options'
