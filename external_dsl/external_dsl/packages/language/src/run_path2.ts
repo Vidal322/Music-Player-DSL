@@ -2,20 +2,59 @@
 import { readFileSync } from "fs";
 import { NodeFileSystem } from "langium/node";
 import { createExternalDslServices } from "./external-dsl-module.js";
-//import { AstNode, AstUtils } from "langium";
-import { isSequence, Sequence } from "./generated/ast.js";
+import {
+  isSequence,
+  Sequence,
+  Track,
+  Measure,
+  isEvent,
+  Event,
+  isNote,
+  Note,
+  isChord,
+  Chord,
+  isArpeggio,
+  Arpeggio,
+  isRest,
+  Rest,
+  isTuplet,
+  Tuplet,
+  AtomNote,
+} from "./generated/ast.js";
 import { URI } from "vscode-uri";
 
 import path from "path";
-
 import { fileURLToPath } from "url";
-//import { writeFileSync } from "fs";
 import fs from "fs";
-
 import java from "java";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Configure java async options BEFORE importing any classes
+java.asyncOptions = {
+  asyncSuffix: undefined,
+  syncSuffix: "",
+  promiseSuffix: "Promise",
+};
+
+// Configure classpath
+const jarFolderPath = path.join(__dirname, "../../../", "java_binaries/lib");
+console.log("Loading JARs from:", jarFolderPath);
+
+const files = fs.readdirSync(jarFolderPath);
+for (const file of files) {
+  if (file.endsWith(".jar")) {
+    const jarPath = path.join(jarFolderPath, file);
+    console.log("Adding to classpath:", jarPath);
+    java.classpath.push(jarPath);
+  }
+}
+
+// Import Java classes
+const Music = java.import("pt.up.fe.els2025.dsl.fluent.Music");
+const MidiPlayer = java.import("pt.up.fe.els2025.midi.MidiPlayer");
+console.log("Java classes imported");
 
 // 1. Bootstrap Langium services (parser, validator, workspace, etc.)
 const services = createExternalDslServices(NodeFileSystem).ExternalDsl;
@@ -32,60 +71,197 @@ const source = readFileSync(filePath, "utf-8");
 const documents = services.shared.workspace.LangiumDocuments;
 const document = documents.createDocument(URI.file(filePath), source);
 
-// 4. Build the document (runs parser + validation)~
-// The 'await' is important, otherwise several services, such as diagnostics and linking, might not have been performed
+// 4. Build the document (runs parser + validation)
 await services.shared.workspace.DocumentBuilder.build([document], {
   validation: true,
 });
-
-// Report diagnostics if any
-/*
-if (document.diagnostics === undefined) {
-  console.error('Could not open document: ' + filePath);
-  process.exit(1);
-}
-*/
 
 if (document.diagnostics !== undefined && document.diagnostics.length > 0) {
   console.error("Errors:", document.diagnostics);
   process.exit(1);
 }
 
-// 5. Access the AST root
-const root = document.parseResult.value as any;
-
-if(isSequence(root)) {
-  root.Tracks[0].
+function handleAtomNote(atomNote: AtomNote): string {
+  return atomNote.val;
 }
 
-// 6. Configure the java environment
+function handleNote(noteAst: Note, measureBuilder: any): any {
+  const noteValue = handleAtomNote(noteAst.note);
+  console.log(`    Note: ${noteValue}`);
+  return measureBuilder.note(noteValue);
+}
 
-const jarFolderPath = path.join(
-  __dirname,
-  "../../../",
-  "java_binaries/lib",
-  ""
-);
+function handleChord(chordAst: Chord, measureBuilder: any): any {
+  const noteValues = chordAst.notes.map((n) => handleAtomNote(n));
+  console.log(`    Chord: ${noteValues.join(", ")}`);
+  return measureBuilder.chord(...noteValues);
+}
 
-// Load each JAR file
-const files = fs.readdirSync(jarFolderPath, { recursive: true });
+function handleArpeggio(arpAst: Arpeggio, measureBuilder: any): any {
+  const noteValues = arpAst.notes.map((n) => handleAtomNote(n));
+  console.log(`    Arpeggio: ${noteValues.join(", ")}`);
+  return measureBuilder.arpeggio(...noteValues);
+}
 
-for (const file of files) {
-  if (typeof file === "string") {
-    if (file.endsWith(".jar")) {
-      java.classpath.push(path.join(jarFolderPath, file));
+function handleRest(restAst: Rest, measureBuilder: any): any {
+  console.log(`    Rest`);
+  return measureBuilder.rest();
+}
+
+function handleEvent(eventAst: Event, measureBuilder: any): any {
+  let eventBuilder: any;
+
+  if (isNote(eventAst.content)) {
+    eventBuilder = handleNote(eventAst.content as Note, measureBuilder);
+  } else if (isChord(eventAst.content)) {
+    eventBuilder = handleChord(eventAst.content as Chord, measureBuilder);
+  } else if (isArpeggio(eventAst.content)) {
+    eventBuilder = handleArpeggio(eventAst.content as Arpeggio, measureBuilder);
+  } else if (isRest(eventAst.content)) {
+    eventBuilder = handleRest(eventAst.content as Rest, measureBuilder);
+  }
+
+  if (eventBuilder && eventAst.duration) {
+    console.log(`      Duration: ${eventAst.duration}`);
+    eventBuilder = eventBuilder.beats(eventAst.duration);
+  }
+
+  if (eventBuilder) {
+    return eventBuilder.add();
+  }
+
+  return measureBuilder;
+}
+
+function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
+  console.log(`    Tuplet (${tupletAst.tuple})`);
+  let tupletBuilder = measureBuilder.triplet();
+  
+  for (const event of tupletAst.events) {
+    if (isEvent(event)) {
+      const eventContent = (event as Event).content;
+      if (isNote(eventContent)) {
+        const noteValue = handleAtomNote((eventContent as any).note);
+        tupletBuilder = tupletBuilder.pitches(noteValue);
+      }
     }
+  }
+
+  return tupletBuilder.add();
+}
+
+function handleMeasure(measureAst: Measure, trackBuilder: any): any {
+  console.log(`  Measure`);
+  const measureBuilder = trackBuilder.measure();
+
+  if (measureAst.RepetitionStart) {
+    console.log(`    Repeat Start`);
+    measureBuilder.repeatStart();
+  }
+
+  let currentMeasureBuilder = measureBuilder;
+  for (const element of measureAst.elements) {
+    if (isEvent(element)) {
+      currentMeasureBuilder = handleEvent(element as Event, currentMeasureBuilder);
+    } else if (isTuplet(element)) {
+      currentMeasureBuilder = handleTuplet(element as Tuplet, currentMeasureBuilder);
+    }
+  }
+
+  if (measureAst.RepetitionEnd) {
+    const repeatTimes = measureAst.RepetitionEnd.repeatTimes || 2;
+    console.log(`    Repeat End (${repeatTimes}x)`);
+    currentMeasureBuilder.repeatEnd(repeatTimes);
+  }
+
+  if (measureAst.RepetitionEnding) {
+    console.log(`    Ending ${measureAst.RepetitionEnding.endNumber}`);
+    currentMeasureBuilder.ending(measureAst.RepetitionEnding.endNumber);
+  }
+  return currentMeasureBuilder.endMeasure();
+}
+
+function handleTrack(trackAst: Track, sequenceBuilder: any): any {
+  console.log(`\nTrack: ${trackAst.name}`);
+  const trackBuilder = sequenceBuilder.track();
+
+  if (trackAst.TrackOptions) {
+    if (trackAst.TrackOptions.instrument) {
+      console.log(`  Instrument: ${trackAst.TrackOptions.instrument.name}`);
+      trackBuilder.instrument(trackAst.TrackOptions.instrument.name);
+    }
+    if (trackAst.TrackOptions.defaultKeySignature) {
+      console.log(`  Key: ${trackAst.TrackOptions.defaultKeySignature.name}`);
+      trackBuilder.key(trackAst.TrackOptions.defaultKeySignature.name);
+    }
+    if (trackAst.TrackOptions.defaultVelocity) {
+      console.log(`  Velocity: ${trackAst.TrackOptions.defaultVelocity.value}`);
+      trackBuilder.velocity(trackAst.TrackOptions.defaultVelocity.value);
+    }
+    if (trackAst.TrackOptions.defaultOctave) {
+      console.log(`  Octave: ${trackAst.TrackOptions.defaultOctave.value}`);
+      trackBuilder.baseOctave(trackAst.TrackOptions.defaultOctave.value);
+    }
+  }
+
+  let currentTrackBuilder = trackBuilder;
+  for (const measure of trackAst.Measures) {
+    currentTrackBuilder = handleMeasure(measure, currentTrackBuilder);
+  }
+
+  return currentTrackBuilder.endTrack();
+}
+
+function handleSequence(seqAst: Sequence): any {
+  console.log(`\nSequence`);
+  const sequenceBuilder = Music.sequence();
+
+  if (seqAst.SequenceOptions) {
+    if (seqAst.SequenceOptions.bpm) {
+      console.log(`  BPM: ${seqAst.SequenceOptions.bpm.value}`);
+      sequenceBuilder.bpm(seqAst.SequenceOptions.bpm.value);
+    }
+    if (seqAst.SequenceOptions.timeSignature) {
+      console.log(`  Time Signature: ${seqAst.SequenceOptions.timeSignature.fraction}`);
+      const [num, den] = seqAst.SequenceOptions.timeSignature.fraction.split('/').map(Number);
+      sequenceBuilder.timeSig(num, den);
+    }
+  }
+
+  for (const track of seqAst.Tracks) {
+    handleTrack(track, sequenceBuilder);
+  }
+
+  console.log(`\nBuilding Sequence DTO...`);
+  return sequenceBuilder.build();
+}
+
+// 5. Access the AST root and build SequenceDto
+const root = document.parseResult.value as any;
+
+let sequenceDto: any = null;
+
+if (isSequence(root)) {
+  try {
+    sequenceDto = handleSequence(root as Sequence);
+    console.log(`\nSequence DTO created`);
+  } catch (e) {
+    console.error('Error building sequence:', e);
+    process.exit(1);
   }
 }
 
-// Create example file
-//const examplePath = "output_2.txt";
-//writeFileSync(examplePath, "Running path 2, calling Java directly", "utf-8");
-
-// 7. Call the Java classes
-
-// Import your Java class
-const Launcher = java.import("pt.up.fe.els2025.Launcher");
-
-// Call a static method (sync)
-Launcher.execute("main");
+// 6. Play the sequence
+if (sequenceDto) {
+  try {
+    console.log(`\nPlaying sequence...`);
+    MidiPlayer.play(sequenceDto);
+    console.log('Done');
+  } catch (e) {
+    console.error('Error playing:', e);
+    process.exit(1);
+  }
+} else {
+  console.error("No sequence DTO");
+  process.exit(1);
+}
