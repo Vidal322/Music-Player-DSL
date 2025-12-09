@@ -1,5 +1,6 @@
 {
     "name": "external-dsl-workspace",
+    "publisher": "els-8",
     "description": "Base workspace package",
     "version": "0.0.1",
     "type": "module",
@@ -24,5 +25,8 @@
     "workspaces": [
         "packages/language",
         "packages/extension"
-    ]
+    ],
+    "dependencies": {
+        "java": "^0.18.0"
+    }
 }
