@@ -12,19 +12,33 @@ Track:
         Measures+=Measure+;
 
 Measure:
-    RepetitionStart=':'? RepetitionEnding=Ending? Events+=Event+ RepetitionEnd=RepetitionEnd? '|';
+    RepetitionStart=':'? RepetitionEnding=Ending? 
+    elements+=(Event | Tuplet)+ 
+    RepetitionEnd=RepetitionEnd? '|';
 
 RepetitionEnd:
-    ':'repeatTimes=INT?;
+    ':' repeatTimes=INT?;
 
 Ending:
-    '-'endNumber=INT'-';
+    '-' endNumber=INT '-';
+
+Tuplet: // Eg. triplet syntax, { C D E }3
+    '{' events+=Event+ '}' tuple=INT;
 
 Event:
-    event=(Note | Rest) duration=(FRACTION|INT)?;
+    content=(Chord | Arpeggio | Note | Rest) duration=(FRACTION|INT)?;
+
+Chord:
+    notes+=AtomNote ('_' notes+=AtomNote)+;
+
+Arpeggio:
+    notes+=AtomNote ('~' notes+=AtomNote)+;
 
 Note:
-    note=NOTE;
+    note=AtomNote;
+
+AtomNote: // Raw note string (C#, D5, ...)
+    val=NOTE;
 
 Rest:
     rest='R';
@@ -37,7 +51,7 @@ SequenceOptions:
         timeSignature=TimeSignature
     )*;
 
-TrackOptions: // TODO ensure just one assignment per option in validator
+TrackOptions:
     'options'
     (
         instrument=Instrument |
@@ -72,7 +86,7 @@ DefaultOctave:
 // -------- Terminals --------
 hidden terminal WS: /\s+/;
 terminal NOTE: /=?[A-G](?:#|b)?[+\-]?\d*/;
-terminal ID: /[_a-zA-Z][\w_]*/;
+terminal ID: /[a-zA-Z][\w_]*/;
 terminal FRACTION: /[1-9]+\/[1-9]+/;
 terminal INT returns number: /[0-9]+/;
 terminal STRING: /"(\\.|[^"\\])*"|'(\\.|[^'\\])*'/;
