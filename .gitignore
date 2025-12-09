@@ -13,4 +13,4 @@ gradlew.bat
 
 # Class files
 **/*.class
-
+/external_dsl/node_modules

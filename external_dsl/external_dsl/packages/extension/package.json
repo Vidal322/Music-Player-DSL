@@ -1,8 +1,8 @@
 {
-    "name": "vscode-external_dsl",
+    "name": "vscode-external-dsl",
     "description": "The extension specific package",
     "version": "0.0.1",
-    "displayName": "external_dsl",
+    "displayName": "External DSL",
     "type": "module",
     "engines": {
         "vscode": "^1.67.0"
@@ -11,17 +11,51 @@
         "Programming Languages"
     ],
     "contributes": {
-        "languages": [{
-            "id": "external-dsl",
-            "aliases": ["External DSL", "external-dsl"],
-            "extensions": [".play"],
-            "configuration": "./language-configuration.json"
-        }],
-        "grammars": [{
-            "language": "external-dsl",
-            "scopeName": "source.external-dsl",
-            "path": "syntaxes/external-dsl.tmLanguage.json"
-        }]
+        "languages": [
+            {
+                "id": "external-dsl",
+                "aliases": [
+                    "External DSL",
+                    "external-dsl"
+                ],
+                "extensions": [
+                    ".play"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "external-dsl",
+                "scopeName": "source.external-dsl",
+                "path": "syntaxes/external-dsl.tmLanguage.json"
+            }
+        ],
+        "commands": [
+            {
+                "command": "externalDSL.runFile",
+                "title": "Run ExternalDSL",
+                "category": "ExternalDSL",
+                "icon": "$(play)"
+            }
+        ],
+        "menus": {
+            "editor/title": [
+                {
+                    "command": "externalDSL.runFile",
+                    "when": "resourceLangId == 'external-dsl'",
+                    "group": "navigation@1",
+                    "icon": "$(play)"
+                }
+            ]
+        },
+        "keybindings": [
+            {
+                "command": "externalDSL.runFile",
+                "key": "ctrl+shift+r",
+                "when": "editorLangId == external-dsl"
+            }
+        ]
     },
     "activationEvents": [
         "onLanguage:external-dsl"
@@ -46,6 +80,6 @@
         "esbuild": "~0.25.5"
     },
     "vsce": {
-      "dependencies": false
+        "dependencies": false
     }
 }
