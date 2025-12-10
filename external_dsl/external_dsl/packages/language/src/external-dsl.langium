@@ -72,7 +72,7 @@ TimeSignature:
     'time' fraction=FRACTION;
 
 KeySignature:
-    'key' name=ID;
+    'key' name=NOTE;
 
 Velocity:
     'velocity' value=INT;
