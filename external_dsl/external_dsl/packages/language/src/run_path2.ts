@@ -108,6 +108,17 @@ function handleRest(restAst: Rest, measureBuilder: any): any {
   return measureBuilder.rest();
 }
 
+function parseDuration(duration: string | number): number {
+  if (typeof duration === 'number') {
+    return duration;
+  }
+  if (typeof duration === 'string' && duration.includes('/')) {
+    const [num, den] = duration.split('/').map(Number);
+    return num / den;
+  }
+  return Number(duration);
+}
+
 function handleEvent(eventAst: Event, measureBuilder: any): any {
   let eventBuilder: any;
 
@@ -122,8 +133,9 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
   }
 
   if (eventBuilder && eventAst.duration) {
-    console.log(`      Duration: ${eventAst.duration}`);
-    eventBuilder = eventBuilder.beats(eventAst.duration);
+    const numericDuration = parseDuration(eventAst.duration);
+    console.log(`      Duration: ${numericDuration} (from ${eventAst.duration})`);
+    eventBuilder = eventBuilder.beats(numericDuration);
   }
 
   if (eventBuilder) {
@@ -135,16 +147,35 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
 
 function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
   console.log(`    Tuplet (${tupletAst.tuple})`);
-  let tupletBuilder = measureBuilder.triplet();
+  const tupletBuilder = measureBuilder.triplet();
+
+  const collectedPitches: string[] = [];
+  let detectedDuration: number | null = null;
   
+  // 1. Collect all notes and find the duration
   for (const event of tupletAst.events) {
     if (isEvent(event)) {
       const eventContent = (event as Event).content;
+
       if (isNote(eventContent)) {
         const noteValue = handleAtomNote((eventContent as any).note);
-        tupletBuilder = tupletBuilder.pitches(noteValue);
+        collectedPitches.push(noteValue);
+      }
+
+      if (detectedDuration === null && (event as Event).duration) {
+         detectedDuration = parseDuration((event as Event).duration!);
       }
     }
+  }
+
+  if (detectedDuration !== null) {
+      console.log(`      Base beat: ${detectedDuration}`);
+      tupletBuilder.beats(detectedDuration);
+  }
+
+  if (collectedPitches.length > 0) {
+      console.log(`      Pitches: ${collectedPitches.join(", ")}`);
+      tupletBuilder.pitches(...collectedPitches);
   }
 
   return tupletBuilder.add();
