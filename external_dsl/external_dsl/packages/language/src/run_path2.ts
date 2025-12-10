@@ -132,9 +132,15 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
     eventBuilder = handleRest(eventAst.content as Rest, measureBuilder);
   }
 
-  if (eventBuilder && eventAst.duration) {
-    const numericDuration = parseDuration(eventAst.duration);
-    console.log(`      Duration: ${numericDuration} (from ${eventAst.duration})`);
+  if (eventBuilder && (eventAst.duration || eventAst.isDotted)) {
+    
+    let numericDuration = eventAst.duration ? parseDuration(eventAst.duration) : 1.0;
+
+    if (eventAst.isDotted) {
+        numericDuration *= 1.5;
+    }
+
+    console.log(`      Duration: ${numericDuration} (Raw: ${eventAst.duration}, Dotted: ${eventAst.isDotted})`);
     eventBuilder = eventBuilder.beats(numericDuration);
   }
 
@@ -152,7 +158,6 @@ function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
   const collectedPitches: string[] = [];
   let detectedDuration: number | null = null;
   
-  // 1. Collect all notes and find the duration
   for (const event of tupletAst.events) {
     if (isEvent(event)) {
       const eventContent = (event as Event).content;
@@ -162,8 +167,13 @@ function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
         collectedPitches.push(noteValue);
       }
 
-      if (detectedDuration === null && (event as Event).duration) {
-         detectedDuration = parseDuration((event as Event).duration!);
+      if (detectedDuration === null && ((event as Event).duration || (event as Event).isDotted)) {
+         let base = (event as Event).duration ? parseDuration((event as Event).duration!) : 1.0;
+         
+         if ((event as Event).isDotted) {
+             base *= 1.5;
+         }
+         detectedDuration = base;
       }
     }
   }

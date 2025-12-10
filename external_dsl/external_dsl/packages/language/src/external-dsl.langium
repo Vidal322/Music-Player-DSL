@@ -26,7 +26,9 @@ Tuplet: // Eg. triplet syntax, { C D E }3
     '{' events+=Event+ '}' tuple=INT;
 
 Event:
-    content=(Chord | Arpeggio | Note | Rest) duration=(FRACTION|INT)?;
+    content=(Chord | Arpeggio | Note | Rest)
+    duration=(FRACTION|INT)?
+    isDotted?='.'?;
 
 Chord:
     notes+=AtomNote ('_' notes+=AtomNote)+;
