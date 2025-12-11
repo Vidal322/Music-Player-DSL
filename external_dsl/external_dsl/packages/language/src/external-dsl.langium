@@ -28,7 +28,8 @@ Tuplet: // Eg. triplet syntax, { C D E }3
 Event:
     content=(Chord | Arpeggio | Note | Rest)
     duration=(FRACTION|INT)?
-    isDotted?='.'?;
+    isDotted?='.'?
+    isTied?='->'?;
 
 Chord:
     notes+=AtomNote ('_' notes+=AtomNote)+;

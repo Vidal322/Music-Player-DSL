@@ -144,6 +144,11 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
     eventBuilder = eventBuilder.beats(numericDuration);
   }
 
+  if (eventBuilder && eventAst.isTied) {
+      console.log(`      Tie ->`);
+      eventBuilder = eventBuilder.tie();
+  }
+
   if (eventBuilder) {
     return eventBuilder.add();
   }
