@@ -13,7 +13,7 @@ Track:
 
 Measure:
     RepetitionStart=':'? RepetitionEnding=Ending? 
-    elements+=(Event | Tuplet)+ 
+    elements+=(Event | Triplet)+ 
     RepetitionEnd=RepetitionEnd? '|';
 
 RepetitionEnd:
@@ -22,8 +22,8 @@ RepetitionEnd:
 Ending:
     '-' endNumber=INT '-';
 
-Tuplet: // Eg. triplet syntax, { C D E }3
-    '{' events+=Event+ '}' tuple=INT;
+Triplet:
+    '{' events+=Event+ '}' '3';
 
 Event:
     content=(Chord | Arpeggio | Note | Rest) duration=(FRACTION|INT)?;
