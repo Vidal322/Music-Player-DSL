@@ -13,7 +13,7 @@ Track:
 
 Measure:
     RepetitionStart=':'? RepetitionEnding=Ending? 
-    elements+=(Event | Triplet)+ 
+    elements+=(Event | Tuplet)+ 
     RepetitionEnd=RepetitionEnd? '|';
 
 RepetitionEnd:
@@ -22,7 +22,7 @@ RepetitionEnd:
 Ending:
     '-' endNumber=INT '-';
 
-Triplet:
+Tuplet:
     '{' events+=Event+ '}' '3';
 
 Event:

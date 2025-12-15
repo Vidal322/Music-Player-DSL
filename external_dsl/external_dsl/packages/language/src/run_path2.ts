@@ -134,7 +134,7 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
 }
 
 function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
-  console.log(`    Tuplet (${tupletAst.tuple})`);
+  console.log(`    Triplet`);
   let tupletBuilder = measureBuilder.triplet();
   
   for (const event of tupletAst.events) {
