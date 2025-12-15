@@ -119,7 +119,7 @@ import java.util.*;
                 int repeatEnd = -1;
                 int times = 2;
 
-                int j = i + 1;
+                int j = i;
                 while (j < measures.size()) {
                     MeasureDto mj = measures.get(j);
                     if (mj.repeat.end) {

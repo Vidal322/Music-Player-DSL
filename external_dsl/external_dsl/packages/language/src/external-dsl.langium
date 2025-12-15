@@ -26,7 +26,10 @@ Triplet:
     '{' events+=Event+ '}' '3';
 
 Event:
-    content=(Chord | Arpeggio | Note | Rest) duration=(FRACTION|INT)?;
+    content=(Chord | Arpeggio | Note | Rest)
+    duration=(FRACTION|INT)?
+    isDotted?='.'?
+    isTied?='->'?;
 
 Chord:
     notes+=AtomNote ('_' notes+=AtomNote)+;
@@ -72,7 +75,7 @@ TimeSignature:
     'time' fraction=FRACTION;
 
 KeySignature:
-    'key' name=ID;
+    'key' name=NOTE;
 
 Velocity:
     'velocity' value=INT;
