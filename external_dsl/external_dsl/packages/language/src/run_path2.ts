@@ -157,7 +157,7 @@ function handleEvent(eventAst: Event, measureBuilder: any): any {
 }
 
 function handleTuplet(tupletAst: Tuplet, measureBuilder: any): any {
-  console.log(`    Tuplet (${tupletAst.tuple})`);
+  console.log(`    Triplet`);
   const tupletBuilder = measureBuilder.triplet();
 
   const collectedPitches: string[] = [];
