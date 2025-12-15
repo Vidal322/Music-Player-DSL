@@ -23,7 +23,7 @@ Ending:
     '-' endNumber=INT '-';
 
 Tuplet:
-    '{' events+=Event+ '}' '3';
+    '{' events+=Event+ '}' value=INT;
 
 Event:
     content=(Chord | Arpeggio | Note | Rest)
