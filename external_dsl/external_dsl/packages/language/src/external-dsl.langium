@@ -22,8 +22,8 @@ RepetitionEnd:
 Ending:
     '-' endNumber=INT '-';
 
-Tuplet: // Eg. triplet syntax, { C D E }3
-    '{' events+=Event+ '}' tuple=INT;
+Tuplet:
+    '{' events+=Event+ '}' '3';
 
 Event:
     content=(Chord | Arpeggio | Note | Rest)
