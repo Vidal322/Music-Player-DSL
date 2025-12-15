@@ -114,16 +114,6 @@ export class ExternalDslValidator {
     // Repeats (Track-level)
     // ------------------------------
 
-    /**
-     * Repeat validation at track level:
-     * - repeatEnd without open repeatStart => error
-     * - repeatStart while a repeat is open (nested) => error
-     * - repeatStart must be closed by repeatEnd => error
-     * - ending outside repeat => error
-     * - ending before repeatEnd => error
-     * - times must match number of distinct endings 
-     * - endings should be within 1..times
-     */
     private checkTrackRepeats(track: Track, accept: ValidationAcceptor): void {
         const measures = track.Measures ?? [];
         if (measures.length === 0) return;
@@ -347,7 +337,13 @@ export class ExternalDslValidator {
         this.validateEventNotes(e, accept, ctx);
 
         const dur = (e as any).duration as (number | string | undefined);
-        const beats = this.durationToBeats(dur, ctx.defaultDurationBeats, accept, e);
+        let beats = this.durationToBeats(dur, ctx.defaultDurationBeats, accept, e);
+
+        // Dotted notes
+        if ((e as any).isDotted) {
+            beats *= 1.5;
+        }
+
         return beats;
     }
 
@@ -412,9 +408,21 @@ export class ExternalDslValidator {
             return;
         }
 
-        // Octave resolution
-        const octave = parsed.octave ?? ctx.defaultOctave;
-        if (parsed.octave === undefined && ctx.defaultOctave === undefined) {
+        let octave: number | undefined;
+
+        // If explicitly parsed octave has a sign (isRelative), add to default
+        if (parsed.octave !== undefined) {
+            if (parsed.isRelative && ctx.defaultOctave !== undefined) {
+                octave = ctx.defaultOctave + parsed.octave;
+            } else {
+                octave = parsed.octave;
+            }
+        } else {
+            // No explicit octave -> default
+            octave = ctx.defaultOctave;
+        }
+
+        if (octave === undefined && ctx.defaultOctave === undefined) {
             accept('warning', `Note '${raw}' has no octave and no defaultOctave is set; pitch-to-MIDI validation skipped.`, { node: an as any, property: 'val' as any });
             return;
         }
@@ -433,7 +441,7 @@ export class ExternalDslValidator {
     }
 
 
-    private parseNoteLiteral(raw: string): { ok: true; letter: string; accidental: -1 | 0 | 1; octave?: number } | { ok: false; error: string } {
+    private parseNoteLiteral(raw: string): { ok: true; letter: string; accidental: -1 | 0 | 1; octave?: number, isRelative: boolean } | { ok: false; error: string } {
         // Grammar NOTE: /=?[A-G](?:#|b)?[+\-]?\d*/
         const s = raw.startsWith('=') ? raw.slice(1) : raw;
 
@@ -464,7 +472,7 @@ export class ExternalDslValidator {
             octave = n;
         }
 
-        return { ok: true, letter, accidental, octave };
+        return { ok: true, letter, accidental, octave, isRelative: !!sign };
     }
 
     private noteToMidi(letter: string, accidental: -1 | 0 | 1, octave: number): number {
@@ -549,10 +557,6 @@ export class ExternalDslValidator {
             defaultOctave: typeof octave === 'number' ? octave : undefined
         };
     }
-
-
-
-
 
     private isTuplet(x: any): x is Tuplet {
         return x && Array.isArray((x as any).events) && (x as any).tuple !== undefined;
